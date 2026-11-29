@@ -12,7 +12,8 @@ export const DEFAULT_USER_COMMENTS: Comment[] = [
         content: 'Trận đấu quá kịch tính! Arsenal đá nửa đầu trận rất hay nhưng hiệp 2 Chelsea phản công sắc nét. Đáng khen cho Palmer và Ødegaard.',
         createdAt: '15 phút trước',
         likes: 12,
-        isLiked: false
+        isLiked: false,
+        topic: 'Arsenal 2-1 Chelsea • Ngoại Hạng Anh'
     },
     {
         id: 'cmt-2',
@@ -23,7 +24,8 @@ export const DEFAULT_USER_COMMENTS: Comment[] = [
         content: 'Pha va chạm ở phút 42 căng thẳng thật sự, trọng tài rút thẻ đỏ là chuẩn xác. Hy vọng hai đội tiếp tục giữ tinh thần cống hiến ở các vòng tới!',
         createdAt: '45 phút trước',
         likes: 8,
-        isLiked: false
+        isLiked: false,
+        topic: 'Arsenal 2-1 Chelsea • Ngoại Hạng Anh'
     },
     {
         id: 'cmt-3',
@@ -34,7 +36,8 @@ export const DEFAULT_USER_COMMENTS: Comment[] = [
         content: 'Chiến thuật của hai đội trận này rất linh hoạt và đáng học hỏi. Trận derby London luôn mang lại cảm xúc bùng nổ cho người hâm mộ! 🔥⚽',
         createdAt: '2 giờ trước',
         likes: 24,
-        isLiked: false
+        isLiked: false,
+        topic: 'Diễn đàn Thể Thao 247'
     }
 ];
 

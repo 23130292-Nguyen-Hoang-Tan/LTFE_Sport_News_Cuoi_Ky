@@ -18,7 +18,7 @@ export default function Navbar() {
 
     const isHome = location.pathname === '/';
     const isLiveScores = location.pathname === '/live-scores' || location.pathname === '/match-detail' || location.pathname === '/standings';
-    const isProfile = location.pathname === '/profile';
+    const isProfile = location.pathname === '/profile' || location.pathname === '/my-comments';
 
     return (
         <nav className="main-navbar">

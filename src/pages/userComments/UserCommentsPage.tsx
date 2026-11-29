@@ -5,6 +5,13 @@ import type { Comment } from '../../types/comment';
 import { getStoredComments, saveStoredComments } from '../../data/userComments';
 import './UserCommentsPage.css';
 
+const TOPIC_OPTIONS = [
+    'Diễn đàn Thể Thao 247',
+    'Arsenal 2-1 Chelsea • Ngoại Hạng Anh',
+    'Cúp C1 • UEFA Champions League',
+    'Thảo luận chuyển nhượng'
+];
+
 export default function UserCommentsPage() {
     const { user, isAuthenticated } = useAuth();
 
@@ -12,6 +19,12 @@ export default function UserCommentsPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [sortBy, setSortBy] = useState<'newest' | 'popular'>('newest');
     const [newCommentText, setNewCommentText] = useState('');
+    const [selectedTopic, setSelectedTopic] = useState(TOPIC_OPTIONS[0]);
+
+    // State chỉnh sửa bình luận trực tiếp
+    const [editingId, setEditingId] = useState<string | null>(null);
+    const [editingText, setEditingText] = useState('');
+
     const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'danger'; text: string } | null>(null);
 
     if (!isAuthenticated || !user) {
@@ -37,10 +50,14 @@ export default function UserCommentsPage() {
 
     // Lọc các bình luận thuộc về người dùng đang đăng nhập
     const myComments = allComments.filter(c => c.authorId === user.id);
+    const totalLikes = myComments.reduce((sum, c) => sum + c.likes, 0);
 
     // Lọc theo từ khóa tìm kiếm và sắp xếp
     const filteredComments = myComments
-        .filter(c => c.content.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+        .filter(c =>
+            c.content.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
+            (c.topic && c.topic.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+        )
         .sort((a, b) => (sortBy === 'popular' ? b.likes - a.likes : 0));
 
     // Thêm bình luận mới trực tiếp
@@ -63,7 +80,8 @@ export default function UserCommentsPage() {
             content: trimmed,
             createdAt: 'Vừa xong',
             likes: 0,
-            isLiked: false
+            isLiked: false,
+            topic: selectedTopic
         };
 
         const updated = [newComment, ...allComments];
@@ -74,12 +92,41 @@ export default function UserCommentsPage() {
         setTimeout(() => setFeedbackMsg(null), 3000);
     };
 
+    // Bắt đầu chỉnh sửa bình luận
+    const handleStartEdit = (cmt: Comment) => {
+        setEditingId(cmt.id);
+        setEditingText(cmt.content);
+        setFeedbackMsg(null);
+    };
+
+    // Lưu chỉnh sửa bình luận
+    const handleSaveEdit = (id: string) => {
+        const trimmed = editingText.trim();
+        if (!trimmed || trimmed.length < 3) {
+            setFeedbackMsg({ type: 'danger', text: 'Nội dung bình luận phải có ít nhất 3 ký tự.' });
+            return;
+        }
+
+        const updated = allComments.map(c =>
+            c.id === id ? { ...c, content: trimmed, isEdited: true } : c
+        );
+        setAllComments(updated);
+        saveStoredComments(updated);
+        setEditingId(null);
+        setEditingText('');
+        setFeedbackMsg({ type: 'success', text: 'Đã cập nhật nội dung bình luận!' });
+        setTimeout(() => setFeedbackMsg(null), 2500);
+    };
+
     // Xóa bình luận của người dùng
     const handleDeleteComment = (id: string) => {
         if (window.confirm('Bạn có chắc chắn muốn xóa bình luận này không?')) {
             const updated = allComments.filter(c => c.id !== id);
             setAllComments(updated);
             saveStoredComments(updated);
+            if (editingId === id) {
+                setEditingId(null);
+            }
             setFeedbackMsg({ type: 'success', text: 'Đã xóa bình luận!' });
             setTimeout(() => setFeedbackMsg(null), 2500);
         }
@@ -119,7 +166,7 @@ export default function UserCommentsPage() {
                 )}
 
                 <div className="row g-4">
-                    {/* Cột trái: Sở thích thể thao của người dùng */}
+                    {/* Cột trái: Sở thích thể thao & thống kê của người dùng */}
                     <div className="col-12 col-lg-4">
                         <div className="card border-0 shadow-sm p-4 mb-3 user-interests-card">
                             <div className="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
@@ -129,8 +176,29 @@ export default function UserCommentsPage() {
                                     className="rounded-circle interest-user-avatar"
                                 />
                                 <div>
-                                    <h6 className="fw-bold text-dark mb-0">{user.name}</h6>
+                                    <div className="d-flex align-items-center gap-2">
+                                        <h6 className="fw-bold text-dark mb-0">{user.name}</h6>
+                                        {user.role === 'admin' && (
+                                            <span className="badge bg-danger" style={{ fontSize: '10px' }}>Admin</span>
+                                        )}
+                                    </div>
                                     <span className="text-muted small">{user.email}</span>
+                                </div>
+                            </div>
+
+                            {/* Thống kê tương tác nhanh */}
+                            <div className="row g-2 mb-3 text-center">
+                                <div className="col-6">
+                                    <div className="interest-stat-box p-2 rounded">
+                                        <div className="fw-bold text-primary fs-5">{myComments.length}</div>
+                                        <div className="text-muted" style={{ fontSize: '12px' }}>Bình luận</div>
+                                    </div>
+                                </div>
+                                <div className="col-6">
+                                    <div className="interest-stat-box p-2 rounded">
+                                        <div className="fw-bold text-danger fs-5">{totalLikes}</div>
+                                        <div className="text-muted" style={{ fontSize: '12px' }}>Lượt thích</div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -184,6 +252,7 @@ export default function UserCommentsPage() {
 
                                 {/* Lọc & sắp xếp */}
                                 <div className="d-flex align-items-center gap-2">
+                                    <span className="text-muted small d-none d-sm-inline">Sắp xếp:</span>
                                     <select
                                         className="form-select form-select-sm"
                                         value={sortBy}
@@ -198,9 +267,21 @@ export default function UserCommentsPage() {
 
                             {/* Form viết bình luận nhanh */}
                             <form onSubmit={handleAddComment} className="mb-4 p-3 bg-light rounded border">
-                                <label htmlFor="quick-comment-input" className="form-label small fw-bold text-dark mb-2">
-                                    <i className="bi bi-plus-circle me-1 text-primary"></i>Viết bình luận mới
-                                </label>
+                                <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                    <label htmlFor="quick-comment-input" className="form-label small fw-bold text-dark mb-0">
+                                        <i className="bi bi-plus-circle me-1 text-primary"></i>Viết bình luận mới
+                                    </label>
+                                    <select
+                                        className="form-select form-select-sm w-auto"
+                                        value={selectedTopic}
+                                        onChange={(e) => setSelectedTopic(e.target.value)}
+                                        aria-label="Chọn chủ đề bình luận"
+                                    >
+                                        {TOPIC_OPTIONS.map((topic) => (
+                                            <option key={topic} value={topic}>{topic}</option>
+                                        ))}
+                                    </select>
+                                </div>
                                 <textarea
                                     id="quick-comment-input"
                                     rows={2}
@@ -231,10 +312,20 @@ export default function UserCommentsPage() {
                                     <input
                                         type="text"
                                         className="form-control"
-                                        placeholder="Tìm kiếm trong các bình luận của bạn..."
+                                        placeholder="Tìm kiếm theo nội dung hoặc chủ đề bình luận..."
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                     />
+                                    {searchQuery && (
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline-secondary"
+                                            onClick={() => setSearchQuery('')}
+                                            title="Xóa tìm kiếm"
+                                        >
+                                            <i className="bi bi-x-lg"></i>
+                                        </button>
+                                    )}
                                 </div>
                             )}
 
@@ -247,52 +338,115 @@ export default function UserCommentsPage() {
                                             ? 'Bạn chưa có bình luận nào.'
                                             : 'Không tìm thấy bình luận nào khớp với từ khóa.'}
                                     </p>
-                                    <Link to="/live-scores" className="btn btn-outline-primary btn-sm">
-                                        Đến trang Tỉ số & Thảo luận
-                                    </Link>
+                                    {searchQuery ? (
+                                        <button
+                                            type="button"
+                                            className="btn btn-outline-secondary btn-sm"
+                                            onClick={() => setSearchQuery('')}
+                                        >
+                                            Xóa bộ lọc tìm kiếm
+                                        </button>
+                                    ) : (
+                                        <Link to="/live-scores" className="btn btn-outline-primary btn-sm">
+                                            Đến trang Tỉ số & Thảo luận
+                                        </Link>
+                                    )}
                                 </div>
                             ) : (
                                 <div className="d-flex flex-column gap-3">
-                                    {filteredComments.map(cmt => (
-                                        <div key={cmt.id} className="my-comment-card p-3 rounded border bg-white">
-                                            <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                                <div className="d-flex align-items-center gap-2">
-                                                    <img
-                                                        src={cmt.authorAvatar}
-                                                        alt={cmt.authorName}
-                                                        className="rounded-circle my-comment-avatar"
-                                                    />
-                                                    <div>
-                                                        <span className="fw-bold text-dark small">{cmt.authorName}</span>
-                                                        <div className="text-muted" style={{ fontSize: '12px' }}>
-                                                            <i className="bi bi-clock me-1"></i>{cmt.createdAt}
+                                    {filteredComments.map(cmt => {
+                                        const isEditingThis = editingId === cmt.id;
+
+                                        return (
+                                            <div key={cmt.id} className="my-comment-card p-3 rounded border bg-white">
+                                                <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                                    <div className="d-flex align-items-center gap-2">
+                                                        <img
+                                                            src={user.avatar || cmt.authorAvatar}
+                                                            alt={user.name}
+                                                            className="rounded-circle my-comment-avatar"
+                                                        />
+                                                        <div>
+                                                            <div className="d-flex align-items-center gap-2 flex-wrap">
+                                                                <span className="fw-bold text-dark small">{user.name}</span>
+                                                                <span className="badge comment-topic-badge">
+                                                                    <i className="bi bi-tag-fill me-1"></i>
+                                                                    {cmt.topic || 'Diễn đàn Thể Thao 247'}
+                                                                </span>
+                                                            </div>
+                                                            <div className="text-muted d-flex align-items-center gap-2" style={{ fontSize: '12px' }}>
+                                                                <span><i className="bi bi-clock me-1"></i>{cmt.createdAt}</span>
+                                                                {cmt.isEdited && (
+                                                                    <span className="fst-italic text-secondary">(Đã chỉnh sửa)</span>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     </div>
+
+                                                    {!isEditingThis && (
+                                                        <div className="d-flex gap-1">
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-outline-primary btn-sm py-0 px-2"
+                                                                onClick={() => handleStartEdit(cmt)}
+                                                                title="Chỉnh sửa bình luận"
+                                                            >
+                                                                <i className="bi bi-pencil me-1"></i>Sửa
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-outline-danger btn-sm py-0 px-2"
+                                                                onClick={() => handleDeleteComment(cmt.id)}
+                                                                title="Xóa bình luận"
+                                                            >
+                                                                <i className="bi bi-trash me-1"></i>Xóa
+                                                            </button>
+                                                        </div>
+                                                    )}
                                                 </div>
 
-                                                <button
-                                                    type="button"
-                                                    className="btn btn-outline-danger btn-sm py-0 px-2"
-                                                    onClick={() => handleDeleteComment(cmt.id)}
-                                                    title="Xóa bình luận"
-                                                >
-                                                    <i className="bi bi-trash me-1"></i>Xóa
-                                                </button>
-                                            </div>
+                                                {isEditingThis ? (
+                                                    <div className="my-2">
+                                                        <textarea
+                                                            rows={3}
+                                                            className="form-control form-control-sm mb-2"
+                                                            value={editingText}
+                                                            onChange={(e) => setEditingText(e.target.value)}
+                                                            maxLength={500}
+                                                        />
+                                                        <div className="d-flex justify-content-end gap-2">
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-light btn-sm border"
+                                                                onClick={() => setEditingId(null)}
+                                                            >
+                                                                Hủy
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                className="btn btn-primary btn-sm"
+                                                                onClick={() => handleSaveEdit(cmt.id)}
+                                                            >
+                                                                <i className="bi bi-check2 me-1"></i>Lưu
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ) : (
+                                                    <p className="text-secondary mb-2 my-comment-content">{cmt.content}</p>
+                                                )}
 
-                                            <p className="text-secondary mb-2 my-comment-content">{cmt.content}</p>
-
-                                            <div className="d-flex align-items-center justify-content-between pt-2 border-top small text-muted">
-                                                <span>
-                                                    <i className="bi bi-heart-fill text-danger me-1"></i>
-                                                    {cmt.likes} lượt thích
-                                                </span>
-                                                <Link to="/live-scores" className="text-decoration-none text-primary fw-semibold">
-                                                    Xem thảo luận <i className="bi bi-arrow-right"></i>
-                                                </Link>
+                                                <div className="d-flex align-items-center justify-content-between pt-2 border-top small text-muted">
+                                                    <span>
+                                                        <i className="bi bi-heart-fill text-danger me-1"></i>
+                                                        {cmt.likes} lượt thích
+                                                    </span>
+                                                    <Link to="/live-scores" className="text-decoration-none text-primary fw-semibold">
+                                                        Xem thảo luận <i className="bi bi-arrow-right"></i>
+                                                    </Link>
+                                                </div>
                                             </div>
-                                        </div>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             )}
                         </div>
