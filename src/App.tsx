@@ -14,6 +14,7 @@ import SavedArticles from './pages/SavedArticles/SavedArticles';
 import Login from './pages/login/Login';
 import Register from './pages/register/Register';
 import Profile from './pages/profile/Profile';
+import UserCommentsPage from './pages/userComments/UserCommentsPage';
 import { AuthProvider } from './context/AuthContext';
 import NewsDetailPage from "./pages/newsDetailPage/NewsDetailPage";
 
@@ -36,6 +37,7 @@ function App() {
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Register />} />
                         <Route path="/profile" element={<Profile />} />
+                        <Route path="/my-comments" element={<UserCommentsPage />} />
                         <Route path="/news/:id" element={<NewsDetailPage />} />
                     </Routes>
                 </div>

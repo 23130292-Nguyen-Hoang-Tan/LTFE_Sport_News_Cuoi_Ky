@@ -125,7 +125,7 @@ export default function Navbar() {
                                 <Link to="/saved-articles">
                                     <i className="bi bi-bookmark-check me-2 text-warning"></i>Bài viết đã lưu
                                 </Link>
-                                <Link to="/profile">
+                                <Link to="/my-comments">
                                     <i className="bi bi-card-text me-2 text-success"></i>Sở thích & Bình luận
                                 </Link>
                                 <hr className="dropdown-divider my-1" />
