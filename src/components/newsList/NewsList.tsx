@@ -1,7 +1,6 @@
 import NewsItem from "../newsItem/NewsItem.tsx";
 import "./NewsList.css";
 import type { NewsType } from "../../data/news.ts";
-import { listNews } from "../../data/news.ts";
 
 interface NewsListProps {
     title?: string;
@@ -14,7 +13,7 @@ interface NewsListProps {
 
 export default function NewsList({
     title = "LATEST",
-    data = listNews,
+    data = [],
     columns = 1, variant, limit}: NewsListProps) {
     //hiển thị 1 newsItem
     const getVariant = (): "grid" | "horizontal" | "compact" => {

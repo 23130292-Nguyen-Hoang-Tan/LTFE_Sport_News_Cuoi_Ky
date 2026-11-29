@@ -68,29 +68,16 @@ export default function Navbar() {
                             DANH MỤC <i className="bi bi-chevron-down ms-1"></i>
                         </Link>
                         <div className="dropdown-content">
-                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bóng rổ")}>Bóng rổ</Link>
                             <Link to="#" onClick={(e) => handleSelectCategory(e, "Bóng đá")}>Bóng đá</Link>
-                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Quần vợt (Tennis)")}>Quần vợt (Tennis)</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Quần vợt")}>Tennis - Quần vợt</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bóng rổ")}>Bóng rổ</Link>
                             <Link to="#" onClick={(e) => handleSelectCategory(e, "Cầu lông")}>Cầu lông</Link>
-                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Đua xe (F1 / MotoGP)")}>Đua xe (F1 / MotoGP)</Link>
-                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Võ thuật (Boxing / UFC)")}>Võ thuật (Boxing / UFC)</Link>
-                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bơi lội")}>Bơi lội</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bóng chuyền")}>Bóng chuyền</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Pickleball")}>Pickleball</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Võ thuật")}>Võ thuật</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Esports")}>Esport</Link>
                         </div>
-                    </div>
 
-                    {/* Esports có menu thả xuống */}
-                    <div className="nav-dropdown">
-                        <Link to="#" className="nav-link-item">
-                            ESPORTS <i className="bi bi-chevron-down ms-1"></i>
-                        </Link>
-                        <div className="dropdown-content">
-                            <Link to="#">Liên Minh Huyền Thoại (LoL)</Link>
-                            <Link to="#">Dota 2</Link>
-                            <Link to="#">CS2 (Counter-Strike)</Link>
-                            <Link to="#">Valorant</Link>
-                            <Link to="#">PUBG / Mobile</Link>
-                            <Link to="#">FC Online (FIFA)</Link>
-                        </div>
                     </div>
                 </div>
 
