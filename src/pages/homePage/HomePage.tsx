@@ -1,24 +1,31 @@
-import { Link } from 'react-router-dom';
-import FeatureNews from '../../components/featureNews/FeatureNews';
-import NewsList from '../../components/newsList/NewsList';
-import CommentSection from '../../components/comments/CommentSection';
-import './HomePage.css';
+import "./HomePage.css";
+import FeatureNews from "../../components/featureNews/FeatureNews";
+import NewsList from "../../components/newsList/NewsList";
+import type { NewsType } from "../../data/news.ts";
+import { useState, useEffect } from "react";
+import { fetchData } from "../../service/rssService.ts";
+import { Link } from "react-router-dom";
+import CommentSection from "../../components/comments/CommentSection";
 
 export default function HomePage() {
+    //lưu danh sách news lấy ra từ rss
+    const [newsList, setNewsList] = useState<NewsType[]>([]);
+
+    useEffect(() => {
+        async function loadNews() {
+            const data = await fetchData();
+            setNewsList(data);
+        }
+        loadNews();
+    }, []);
+
     return (
         <div className="site-wrapper">
             <main className="main-content site-layout py-3 px-3">
-                {/* Thanh tin vắn / Breaking news ticker */}
-                <div className="breaking-news-bar d-flex align-items-center gap-2 p-2 px-3 mb-4 rounded border">
-                    <span className="badge bg-danger text-uppercase fw-bold px-2 py-1">
-                        <i className="bi bi-lightning-fill me-1"></i>Tin nóng
-                    </span>
-                    <span className="breaking-news-text text-truncate flex-grow-1 small">
-                        Trận derby London giữa Arsenal và Chelsea đang diễn biến căng thẳng với tỉ số 2 - 1. Xem ngay tại Tỉ số trực tiếp!
-                    </span>
-                    <Link to="/live-scores" className="btn btn-sm btn-outline-danger py-0 px-2 small">
-                        Xem ngay
-                    </Link>
+                <div className="news-container">
+                    {/*truyền bài đầu tiên làm tin nổi bật*/}
+                    <FeatureNews news={newsList[0]} />
+                    <NewsList data={newsList.slice(1)}/>
                 </div>
 
                 {/* Banner chuyển đến Tỉ số trực tiếp */}

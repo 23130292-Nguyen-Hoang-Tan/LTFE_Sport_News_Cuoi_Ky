@@ -1,22 +1,40 @@
-import { useState, type FormEvent } from 'react';
+import { type FormEvent, type MouseEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useFilter } from '../../context/FilterContext';
 import './Navbar.css';
+import type { SortOption } from "../../context/FilterContext";
+
 
 export default function Navbar() {
     const { user, isAuthenticated, logout } = useAuth();
     const location = useLocation();
-    const [searchTerm, setSearchTerm] = useState('');
+    const {
+        searchKeyword,
+        setSearchKeyword,
+        sortBy,
+        setSortBy,
+        setIsSearchOpen,
+        setSelectedCategory,
+    } = useFilter();
 
     const handleSearch = (e: FormEvent) => {
         e.preventDefault();
-        if (searchTerm.trim()) {
-            alert(`Đang tìm kiếm tin tức với từ khóa: "${searchTerm.trim()}"`);
-            setSearchTerm('');
+        if (searchKeyword.trim()) {
+            setIsSearchOpen(true);
+        } else {
+            setIsSearchOpen(false);
         }
     };
 
+    const handleSelectCategory = (e: MouseEvent<HTMLAnchorElement>, category: string) => {
+        e.preventDefault();
+        setSelectedCategory(category);
+        setIsSearchOpen(true);
+    };
+
     const isHome = location.pathname === '/';
+    const canSort = isHome;
     const isLiveScores = location.pathname === '/live-scores' || location.pathname === '/match-detail' || location.pathname === '/standings';
     const isProfile = location.pathname === '/profile' || location.pathname === '/my-comments';
 
@@ -50,12 +68,13 @@ export default function Navbar() {
                             DANH MỤC <i className="bi bi-chevron-down ms-1"></i>
                         </Link>
                         <div className="dropdown-content">
-                            <Link to="#">Bóng rổ</Link>
-                            <Link to="#">Quần vợt (Tennis)</Link>
-                            <Link to="#">Cầu lông</Link>
-                            <Link to="#">Đua xe (F1 / MotoGP)</Link>
-                            <Link to="#">Võ thuật (Boxing / UFC)</Link>
-                            <Link to="#">Bơi lội</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bóng rổ")}>Bóng rổ</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bóng đá")}>Bóng đá</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Quần vợt (Tennis)")}>Quần vợt (Tennis)</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Cầu lông")}>Cầu lông</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Đua xe (F1 / MotoGP)")}>Đua xe (F1 / MotoGP)</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Võ thuật (Boxing / UFC)")}>Võ thuật (Boxing / UFC)</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bơi lội")}>Bơi lội</Link>
                         </div>
                     </div>
 
@@ -75,21 +94,36 @@ export default function Navbar() {
                     </div>
                 </div>
 
-                {/* Tìm kiếm + Lọc */}
+                {/* Tìm kiếm + sắp xếp */}
                 <div className="nav-center">
                     <form onSubmit={handleSearch} className="search-group">
                         <input
                             type="text"
                             placeholder="Tìm kiếm tin tức, đội bóng..."
                             className="search-input"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
+                            value={searchKeyword}
+                            onFocus={() => setIsSearchOpen(true)}
+                            onChange={(e) => {
+                                setIsSearchOpen(true);
+                                setSearchKeyword(e.target.value);
+                            }}
                         />
-                        <select className="filter-select" aria-label="Bộ lọc tìm kiếm">
+                        <select
+                            className="filter-select"
+                            value={sortBy}
+                            disabled={!canSort}
+                            onChange={(e) => setSortBy(e.target.value as SortOption)}
+                        >
+                            <option value="default">Sắp xếp</option>
                             <option value="newest">Mới nhất</option>
+                            <option value="oldest">Cũ nhất</option>
                             <option value="popular">Phổ biến</option>
                         </select>
-                        <button type="submit" className="search-btn" title="Tìm kiếm">
+                        <button
+                            type="button"
+                            className="search-btn"
+                            onClick={() => setIsSearchOpen(true)}
+                        >
                             <i className="bi bi-search"></i>
                         </button>
                     </form>

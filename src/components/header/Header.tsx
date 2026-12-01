@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 function Header() {
-    const { user, isAuthenticated, logout } = useAuth();
+    const { isAuthenticated, logout } = useAuth();
 
     return (
         <header className="main-header">
@@ -28,28 +28,18 @@ function Header() {
                             <span>Góc cộng đồng</span>
                         </Link>
 
-                        {/* Cụm User Authentication được tách biệt bằng viền dọc */}
+                        {/* Cụm User Authentication */}
                         <div className="d-flex align-items-center gap-2 border-start ps-3 ms-2">
-                            {isAuthenticated && user ? (
-                                <>
-                                    <Link to="/profile" className="header-user-badge text-decoration-none" title="Xem thông tin cá nhân">
-                                        <img
-                                            src={user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80'}
-                                            alt={user.name}
-                                            className="header-user-avatar"
-                                        />
-                                        <span className="header-user-name">{user.name}</span>
-                                    </Link>
-                                    <button
-                                        type="button"
-                                        onClick={logout}
-                                        className="btn-box header-logout-btn"
-                                        title="Đăng xuất"
-                                    >
-                                        <i className="bi bi-box-arrow-right"></i>
-                                        <span>Đăng xuất</span>
-                                    </button>
-                                </>
+                            {isAuthenticated ? (
+                                <button
+                                    type="button"
+                                    onClick={logout}
+                                    className="btn-box header-logout-btn"
+                                    title="Đăng xuất"
+                                >
+                                    <i className="bi bi-box-arrow-right"></i>
+                                    <span>Đăng xuất</span>
+                                </button>
                             ) : (
                                 <>
                                     <Link to="/login" className="btn-box login-btn text-decoration-none">
@@ -64,7 +54,6 @@ function Header() {
                                 </>
                             )}
                         </div>
-                        
                     </div>
                 </div>
             </div>
