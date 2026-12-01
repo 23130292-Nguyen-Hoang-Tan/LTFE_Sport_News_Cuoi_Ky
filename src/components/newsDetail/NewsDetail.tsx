@@ -67,8 +67,6 @@ export default function NewsDetail({ news }: NewsDetailProps) {
             <div className="news-tags">
                 <span className="tag-label">Chủ đề:</span>
                 <Link to="#" className="tag-item">{news.category}</Link>
-                <Link to="#" className="tag-item">U23 Singapore</Link>
-                <Link to="#" className="tag-item">VTV Cup 2026</Link>
             </div>
             <NewsComment/>
         </article>
