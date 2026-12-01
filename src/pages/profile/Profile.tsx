@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import type { Comment } from '../../types/comment';
+import { getStoredComments, saveStoredComments } from '../../data/userComments';
 import './Profile.css';
 
 // Danh sách avatar mẫu để người dùng chọn nhanh
@@ -69,16 +70,8 @@ export default function Profile() {
 
     // Danh sách bình luận của chính người dùng
     const [userComments, setUserComments] = useState<Comment[]>(() => {
-        try {
-            const raw = localStorage.getItem('thethao247_comments_list');
-            if (raw && user) {
-                const list: Comment[] = JSON.parse(raw);
-                return list.filter(c => c.authorId === user.id);
-            }
-        } catch (e) {
-            console.error('Lỗi khi đọc comments:', e);
-        }
-        return [];
+        if (!user) return [];
+        return getStoredComments().filter(c => c.authorId === user.id);
     });
 
     // Thông báo phản hồi
@@ -198,16 +191,8 @@ export default function Profile() {
     // Xử lý xóa bình luận cá nhân
     const handleDeleteUserComment = (id: string) => {
         if (window.confirm('Bạn có chắc chắn muốn xóa bình luận này?')) {
-            try {
-                const raw = localStorage.getItem('thethao247_comments_list');
-                if (raw) {
-                    const list: Comment[] = JSON.parse(raw);
-                    const updated = list.filter(c => c.id !== id);
-                    localStorage.setItem('thethao247_comments_list', JSON.stringify(updated));
-                }
-            } catch (e) {
-                console.error(e);
-            }
+            const updated = getStoredComments().filter(c => c.id !== id);
+            saveStoredComments(updated);
             setUserComments(prev => prev.filter(c => c.id !== id));
             setAlertMsg({ type: 'success', text: 'Đã xóa bình luận thành công!' });
         }
