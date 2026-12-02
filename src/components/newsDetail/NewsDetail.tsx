@@ -68,7 +68,7 @@ export default function NewsDetail({ news }: NewsDetailProps) {
                 <span className="tag-label">Chủ đề:</span>
                 <Link to="#" className="tag-item">{news.category}</Link>
             </div>
-            <NewsComment/>
+            <NewsComment articleId={news.id} articleTitle={news.title} />
         </article>
     );
 }

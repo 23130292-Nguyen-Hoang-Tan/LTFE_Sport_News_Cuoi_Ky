@@ -36,7 +36,7 @@ export default function Navbar() {
     const isHome = location.pathname === '/';
     const canSort = isHome;
     const isLiveScores = location.pathname === '/live-scores' || location.pathname === '/match-detail' || location.pathname === '/standings';
-    const isProfile = location.pathname === '/profile';
+    const isProfile = location.pathname === '/profile' || location.pathname === '/my-comments';
 
     return (
         <nav className="main-navbar">
@@ -145,6 +145,9 @@ export default function Navbar() {
                                 </Link>
                                 <Link to="/saved-articles">
                                     <i className="bi bi-bookmark-check me-2 text-warning"></i>Bài viết đã lưu
+                                </Link>
+                                <Link to="/my-comments">
+                                    <i className="bi bi-card-text me-2 text-success"></i>Sở thích & Bình luận
                                 </Link>
                                 <hr className="dropdown-divider my-1" />
                                 <button type="button" onClick={logout} className="logout-btn text-danger">

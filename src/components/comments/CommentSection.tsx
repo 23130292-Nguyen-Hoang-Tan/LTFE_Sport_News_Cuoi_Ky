@@ -2,9 +2,8 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import type { Comment } from '../../types/comment';
+import { getStoredComments, saveStoredComments } from '../../data/userComments';
 import './CommentSection.css';
-
-const COMMENTS_STORAGE_KEY = 'thethao247_comments_list';
 
 interface CommentSectionProps {
     title?: string;
@@ -14,18 +13,8 @@ interface CommentSectionProps {
 export default function CommentSection({ title = 'Bình luận & Thảo luận', matchId }: CommentSectionProps) {
     const { user, isAuthenticated } = useAuth();
 
-    // Khởi tạo danh sách rỗng nếu localStorage chưa có bình luận thật
-    const [comments, setComments] = useState<Comment[]>(() => {
-        try {
-            const saved = localStorage.getItem(COMMENTS_STORAGE_KEY);
-            if (saved) {
-                return JSON.parse(saved);
-            }
-        } catch (e) {
-            console.error('Lỗi khi đọc comments từ localStorage:', e);
-        }
-        return [];
-    });
+    // Danh sách bình luận
+    const [comments, setComments] = useState<Comment[]>(() => getStoredComments());
 
     const [commentText, setCommentText] = useState('');
     const [sortBy, setSortBy] = useState<'newest' | 'popular'>('newest');
@@ -34,11 +23,7 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận',
 
     // Lưu danh sách vào localStorage khi có thay đổi
     useEffect(() => {
-        try {
-            localStorage.setItem(COMMENTS_STORAGE_KEY, JSON.stringify(comments));
-        } catch (e) {
-            console.error('Lỗi khi ghi comments vào localStorage:', e);
-        }
+        saveStoredComments(comments);
     }, [comments]);
 
     // Gửi bình luận mới

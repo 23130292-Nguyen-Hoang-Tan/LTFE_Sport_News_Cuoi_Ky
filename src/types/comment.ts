@@ -9,4 +9,7 @@ export interface Comment {
     likes: number;
     isLiked?: boolean;
     matchId?: number;
+    articleId?: string;
+    topic?: string;
+    isEdited?: boolean;
 }

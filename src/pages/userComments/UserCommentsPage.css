@@ -1,0 +1,62 @@
+.user-comments-wrapper {
+    background-color: #f8fafc;
+    min-height: calc(100vh - 220px);
+}
+
+.user-interests-card {
+    border-radius: 12px;
+}
+
+.interest-user-avatar {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border: 2px solid #1a3c8b;
+}
+
+.interest-stat-box {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.interest-sport-pill {
+    background-color: #1a3c8b;
+    color: #ffffff;
+    font-weight: 500;
+    font-size: 12.5px;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.comment-topic-badge {
+    background-color: #eef4ff;
+    color: #1a3c8b;
+    border: 1px solid #cfe0ff;
+    font-weight: 500;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+}
+
+.my-comment-card {
+    border-color: #e2e8f0 !important;
+    transition: all 0.2s ease;
+}
+
+.my-comment-card:hover {
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.my-comment-avatar {
+    width: 38px;
+    height: 38px;
+    object-fit: cover;
+    border: 1.5px solid #cbd5e1;
+}
+
+.my-comment-content {
+    font-size: 14.5px;
+    line-height: 1.6;
+    word-break: break-word;
+}
