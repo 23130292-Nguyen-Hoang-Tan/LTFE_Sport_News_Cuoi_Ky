@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import './NewsDetail.css';
 import NewsComment from "../newsComment/NewsComment.tsx";
 import type { NewsType } from "../../data/news.ts";
+import {FALLBACK_NEWS_IMAGE} from "../../service/rssService.ts";
 
 interface NewsDetailProps {
     news?: NewsType;
@@ -26,7 +27,11 @@ export default function NewsDetail({ news }: NewsDetailProps) {
             <div className="news-meta-bar">
                 {/* tác giả */}
                 <div className="news-author-info">
-                    <img src="https://via.placeholder.com/38" alt={news.author} className="author-avatar" />
+                    <img src="https://via.placeholder.com/38" alt={news.author} className="author-avatar"
+                         onError={(e) => {
+                             e.currentTarget.onerror = null; // ngắt nếu ảnh dự phòng lỗi
+                             e.currentTarget.src = FALLBACK_NEWS_IMAGE;
+                         }}/>
                     <div>
                         <span className="author-name">{news.author}</span>
                         <i className="bi bi-check-circle-fill author-tick ms-1"></i>

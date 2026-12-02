@@ -1,6 +1,8 @@
 import type { NewsType } from '../data/news';
 
-
+//ảnh định dạng SVG
+export const FALLBACK_NEWS_IMAGE =
+    "../../assets/images/logo.png";
 // map danh mục với link rss
 const CATEGORY_RSS_MAP: Record<string, string> = {
     'Bóng đá': '/tt247/bong-da.rss',
@@ -13,6 +15,29 @@ const CATEGORY_RSS_MAP: Record<string, string> = {
     'Esports': '/tt247/esports-c180.rss',
 };
 
+//tách ảnh bằng DOMParser
+function parseDescription(rawDescription: string): { imageUrl: string; text: string } {
+    if (!rawDescription) {
+        return { imageUrl: FALLBACK_NEWS_IMAGE, text: '' };
+    }
+
+    const htmlDoc = new DOMParser().parseFromString(rawDescription, 'text/html');
+    const imgEl = htmlDoc.querySelector('img');
+    const rawSrc = imgEl?.getAttribute('src')?.trim() || '';
+
+    // chuyển http thành https tránh bị chặn
+    const cleanImageUrl = rawSrc
+        ? rawSrc.replace(/^http:\/\//i, 'https://').replace(/\/resize_\d+x\d+\//, '/')
+        : FALLBACK_NEWS_IMAGE;
+
+    // lấy text
+    const cleanText = (htmlDoc.body.textContent || '').trim();
+
+    return {
+        imageUrl: cleanImageUrl,
+        text: cleanText,
+    };
+}
 
 // parse 1 link rss
 async function parseRssFromUrl(rssUrl: string, categoryName: string): Promise<NewsType[]> {
@@ -36,17 +61,7 @@ async function parseRssFromUrl(rssUrl: string, categoryName: string): Promise<Ne
             const pubDate = item.querySelector('pubDate')?.textContent?.trim() || '';
             const author = item.querySelector('creator')?.textContent?.trim() || 'Thể Thao 247';
 
-
-            const imgRegex = /<img[^>]+src="([^">]+)"/;
-            const match = rawDescription ? rawDescription.match(imgRegex) : null;
-            const rawImage = match ? match[1] : 'https://via.placeholder.com/400x250';
-            const extractedImage = rawImage.replace(/\/resize_\d+x\d+\//, '/');
-
-
-            const cleanText = rawDescription
-                ? rawDescription.replace(/<[^>]*>?/gm, '').trim()
-                : '';
-
+            const { imageUrl, text: cleanText } = parseDescription(rawDescription);
 
             const slug = guid
                 ? guid.replace('https://thethao247.vn/', '').replace('.html', '').replace(/\//g, '-')
@@ -59,7 +74,7 @@ async function parseRssFromUrl(rssUrl: string, categoryName: string): Promise<Ne
                 description: cleanText,
                 summary: cleanText,
                 content: cleanText,
-                imageUrl: extractedImage,
+                imageUrl,
                 category: categoryName,
                 createdAt: pubDate,
                 author: author || 'Thể Thao 247',
