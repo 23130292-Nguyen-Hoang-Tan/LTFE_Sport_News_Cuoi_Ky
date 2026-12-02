@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom';
 import './Sidebar.css';
 
-export default function Sidebar() {
+interface SidebarProps {
+    category?: string;
+}
+
+export default function Sidebar({ category }: SidebarProps) {
     return (
         <aside className="sidebar-wrapper">
             {/* tiện ích bóng đá */}
@@ -36,9 +40,17 @@ export default function Sidebar() {
                     <i className="bi bi-link-45deg ms-1 fs-5"></i>
                 </div>
                 <div className="useful-list">
-                    <Link to="#" className="useful-item d-flex align-items-center px-3 py-2 text-decoration-none">
+                    <Link to="/" className="useful-item d-flex align-items-center px-3 py-2 text-decoration-none">
                         <i className="bi bi-chevron-right me-2 fw-bold"></i>
-                        <span>Ngôi sao</span>
+                        <span>{category ? `Tin ${category}` : 'Trang chủ tin tức'}</span>
+                    </Link>
+                    <Link to="/standings" className="useful-item d-flex align-items-center px-3 py-2 text-decoration-none">
+                        <i className="bi bi-chevron-right me-2 fw-bold"></i>
+                        <span>Premier League (2024/2025)</span>
+                    </Link>
+                    <Link to="/saved-articles" className="useful-item d-flex align-items-center px-3 py-2 text-decoration-none">
+                        <i className="bi bi-chevron-right me-2 fw-bold"></i>
+                        <span>Bài viết đã lưu</span>
                     </Link>
                 </div>
             </div>

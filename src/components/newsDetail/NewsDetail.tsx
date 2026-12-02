@@ -1,24 +1,13 @@
 import { Link } from 'react-router-dom';
 import './NewsDetail.css';
 import NewsComment from "../newsComment/NewsComment.tsx";
-import { useState, useEffect } from 'react';
-import {  useParams } from 'react-router-dom';
-import { fetchData } from "../../service/rssService.ts";
 import type { NewsType } from "../../data/news.ts";
 
-export default function NewsDetail() {
-    const { id } = useParams<{ id: string }>();
-    const [news, setNews] = useState<NewsType | null>(null);
+interface NewsDetailProps {
+    news?: NewsType;
+}
 
-    useEffect(() => {
-        async function loadNewsDetail() {
-            const allNews = await fetchData();
-            const found = allNews.find((item) => String(item.id) === id);
-            setNews(found || allNews[0] || null);
-        }
-        loadNewsDetail();
-    }, [id]);
-
+export default function NewsDetail({ news }: NewsDetailProps) {
     if (!news) return null;
 
     return (
@@ -78,10 +67,8 @@ export default function NewsDetail() {
             <div className="news-tags">
                 <span className="tag-label">Chủ đề:</span>
                 <Link to="#" className="tag-item">{news.category}</Link>
-                <Link to="#" className="tag-item">U23 Singapore</Link>
-                <Link to="#" className="tag-item">VTV Cup 2026</Link>
             </div>
-            <NewsComment/>
+            <NewsComment articleId={news.id} articleTitle={news.title} />
         </article>
     );
 }

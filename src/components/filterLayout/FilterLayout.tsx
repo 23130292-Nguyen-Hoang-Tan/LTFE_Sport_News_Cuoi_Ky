@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import NewsList from "../newsList/NewsList";
-import { fetchData } from "../../service/rssService";
+import { fetchDataByCategory, fetchAllData } from "../../service/rssService";
 import type { NewsType } from "../../data/news";
 import { useFilter } from "../../context/FilterContext";
 import "./FilterLayout.css";
@@ -16,24 +16,30 @@ export default function FilterLayout({ children }: FilterLayoutProps) {
     const { searchKeyword, sortBy, isSearchOpen, selectedCategory, clearFilters } = useFilter();
     const location = useLocation();
 
-    // tải dữ liệu từ rss
+    const keyword = searchKeyword.trim().toLowerCase();
+    const showFilterLayout = isSearchOpen || selectedCategory !== "";
+
+    // tải dữ liệu từ rss theo danh mục, không chọn thì từ rss trang chủ
     useEffect(() => {
-        fetchData()
+        // không gọi api nêú giao diện tìm kiếm đang đóng
+        if (!showFilterLayout) return;
+
+        const request = selectedCategory
+            ? fetchDataByCategory(selectedCategory) //lấy theo danh mục
+            : fetchAllData();                     //  lấy tất cả
+
+
+        request
             .then((data) => setAllNews(data))
             .finally(() => setIsLoading(false));
-    }, []);
+    }, [selectedCategory, isSearchOpen, showFilterLayout]);
+
 
     // tats giao diện tìm kiếm nếu người dùng chuyển trang hoặc tắt tìm kiếm
     useEffect(() => {
         clearFilters();
     }, [clearFilters, location.pathname]);
 
-    const keyword = searchKeyword.trim().toLowerCase();
-
-    //kiểm tra có đang ở trang chủ hay không
-    const isHomePage = location.pathname === "/";
-    const showFilterLayout =
-        isSearchOpen || selectedCategory !== "" || (isHomePage && sortBy !== "default");
 
     //nếu không có từ khóa thì sắp xếp toàn bộ danh sách
     const filteredNews = allNews.filter((item) => {
