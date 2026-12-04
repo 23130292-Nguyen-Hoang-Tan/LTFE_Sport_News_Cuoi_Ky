@@ -80,7 +80,7 @@ export default function MatchDetail() {
                 if (liveData.response && liveData.response.length > 0) {
                     matchId = liveData.response[0].fixture.id;
                 } else {
-                    matchId = "718306"; 
+                    throw new Error('Không có trận đấu trực tiếp để hiển thị.');
                 }
             }
             
@@ -107,8 +107,8 @@ export default function MatchDetail() {
                 const goalMap: { [playerName: string]: number } = {};
 
                 eventsList.forEach((ev) => {
-                    if (ev.type === 'Goal' && ev.team.id === teamId) {
-                        const name = ev.player.name || 'Cầu thủ';
+                    if (ev.type === 'Goal' && ev.team.id === teamId && ev.player.name) {
+                        const name = ev.player.name;
                         goalMap[name] = (goalMap[name] || 0) + 1;
                     }
                 });
@@ -143,16 +143,16 @@ export default function MatchDetail() {
             });
 
             // Chuyển đổi số liệu thống kê (Stats) linh hoạt hơn với từ khóa (Keywords)
-            let possessionHome = "50%", possessionAway = "50%";
-            let shotsHome = "0", shotsAway = "0";
-            let shotsOnTargetHome = "0", shotsOnTargetAway = "0";
-            let foulsHome = "0", foulsAway = "0";
-            let yellowHome = "0", yellowAway = "0";
+            let possessionHome = "N/A", possessionAway = "N/A";
+            let shotsHome = "N/A", shotsAway = "N/A";
+            let shotsOnTargetHome = "N/A", shotsOnTargetAway = "N/A";
+            let foulsHome = "N/A", foulsAway = "N/A";
+            let yellowHome = "N/A", yellowAway = "N/A";
 
             if (item.statistics && item.statistics.length === 2) {
                 const parseStat = (statList: ApiStat[], keywords: string[]) => {
                     const found = statList.find((s) => keywords.some(kw => s.type.toLowerCase().includes(kw.toLowerCase())));
-                    return found && found.value !== null ? String(found.value) : "0";
+                    return found && found.value !== null ? String(found.value) : "N/A";
                 };
 
                 possessionHome = parseStat(item.statistics[0].statistics, ["Possession", "Ball"]);
@@ -175,8 +175,8 @@ export default function MatchDetail() {
             const calculatedYellowHome = events.filter((e) => e.team === 'home' && e.type === 'card' && e.text.includes('Yellow')).length;
             const calculatedYellowAway = events.filter((e) => e.team === 'away' && e.type === 'card' && e.text.includes('Yellow')).length;
 
-            if (yellowHome === "0" && calculatedYellowHome > 0) yellowHome = String(calculatedYellowHome);
-            if (yellowAway === "0" && calculatedYellowAway > 0) yellowAway = String(calculatedYellowAway);
+            if (yellowHome === "N/A" && calculatedYellowHome > 0) yellowHome = String(calculatedYellowHome);
+            if (yellowAway === "N/A" && calculatedYellowAway > 0) yellowAway = String(calculatedYellowAway);
 
             setMatchData({
                 tournament: `${item.league.country || ''} - ${item.league.name} (Vòng ${item.league.round || 'N/A'})`,

@@ -22,7 +22,9 @@ export default function NewsComments({ articleId, articleTitle }: NewsCommentPro
         const syncComments = () => {
             try {
                 setComments(
-                    getStoredComments().filter((comment) => comment.articleId === String(articleId))
+                    getStoredComments().filter((comment) =>
+                        comment.articleId === String(articleId) && comment.authorId === user?.id
+                    )
                 );
                 setError(null);
             } catch (loadError) {
@@ -33,7 +35,7 @@ export default function NewsComments({ articleId, articleTitle }: NewsCommentPro
         syncComments();
         window.addEventListener('storage', syncComments);
         return () => window.removeEventListener('storage', syncComments);
-    }, [articleId]);
+    }, [articleId, user?.id]);
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -67,7 +69,9 @@ export default function NewsComments({ articleId, articleTitle }: NewsCommentPro
         try {
             const updatedComments = [newComment, ...getStoredComments()];
             saveStoredComments(updatedComments);
-            setComments(updatedComments.filter((comment) => comment.articleId === String(articleId)));
+            setComments(updatedComments.filter((comment) =>
+                comment.articleId === String(articleId) && comment.authorId === user.id
+            ));
             setCommentText('');
             setSuccess('Đã đăng bình luận.');
         } catch (saveError) {

@@ -88,16 +88,8 @@ export default function NewsDetailPage() {
     const latestNews = newsList.filter((item) => item.id !== currentArticle?.id);
 
     // list nổi bật
-    const featuredNews = [...latestNews].sort(
-        (a, b) => (b.viewsCount || 0) - (a.viewsCount || 0)
-    );
-
-    // list trendding
-    const trendingNews = [...latestNews].sort(
-        (a, b) =>
-            ((b.viewsCount || 0) + (b.commentsCount || 0) * 5) -
-            ((a.viewsCount || 0) + (a.commentsCount || 0) * 5)
-    );
+    const featuredNews = latestNews;
+    const trendingNews = latestNews;
 
     // list có thể bạn quan tâm, lọc các bài cùng danh mục
     const sameCategoryNews = latestNews.filter(

@@ -34,12 +34,12 @@ async function parseRssFromUrl(rssUrl: string, categoryName: string): Promise<Ne
             const rawDescription = item.querySelector('description')?.textContent || '';
             const guid = item.querySelector('guid')?.textContent?.trim() || '';
             const pubDate = item.querySelector('pubDate')?.textContent?.trim() || '';
-            const author = item.querySelector('creator')?.textContent?.trim() || 'Thể Thao 247';
+            const author = item.querySelector('creator')?.textContent?.trim() || '';
 
 
             const imgRegex = /<img[^>]+src="([^">]+)"/;
             const match = rawDescription ? rawDescription.match(imgRegex) : null;
-            const rawImage = match ? match[1] : 'https://via.placeholder.com/400x250';
+            const rawImage = match ? match[1] : '';
             const extractedImage = rawImage.replace(/\/resize_\d+x\d+\//, '/');
 
 
@@ -62,9 +62,7 @@ async function parseRssFromUrl(rssUrl: string, categoryName: string): Promise<Ne
                 imageUrl: extractedImage,
                 category: categoryName,
                 createdAt: pubDate,
-                author: author || 'Thể Thao 247',
-                viewsCount: (index + 1) * 123 + 450,
-                commentsCount: (index % 7) + 2,
+                author,
             };
         });
     } catch (error) {

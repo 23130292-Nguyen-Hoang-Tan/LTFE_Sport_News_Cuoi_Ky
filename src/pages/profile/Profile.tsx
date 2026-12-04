@@ -1,47 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import type { Comment } from '../../types/comment';
 import { getStoredComments, saveStoredComments } from '../../data/userComments';
+import { getSavedArticles, removeSavedArticles, type SavedArticle } from '../../service/savedArticles';
 import './Profile.css';
-
-// Danh sách avatar mẫu để người dùng chọn nhanh
-const PRESET_AVATARS = [
-    'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=120&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=120&auto=format&fit=crop&q=80'
-];
-
-// Danh sách các môn thể thao phổ biến
-const ALL_SPORTS = [
-    { name: 'Bóng đá', icon: '⚽' },
-    { name: 'Bóng rổ', icon: '🏀' },
-    { name: 'Cầu lông', icon: '🏸' },
-    { name: 'Quần vợt (Tennis)', icon: '🎾' },
-    { name: 'Bơi lội', icon: '🏊' },
-    { name: 'Bóng chuyền', icon: '🏐' },
-    { name: 'Esports', icon: '🎮' },
-    { name: 'Chạy bộ', icon: '🏃' }
-];
-
-// Danh sách bài viết đã lưu mẫu
-const INITIAL_SAVED_ARTICLES = [
-    {
-        id: 1,
-        title: 'Lịch thi đấu và bảng xếp hạng Ngoại Hạng Anh mùa giải 2026',
-        category: 'Bóng đá Anh',
-        date: '10/11/2026',
-        image: 'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=160&auto=format&fit=crop&q=80'
-    },
-    {
-        id: 2,
-        title: 'Cập nhật trực tiếp kết quả UEFA Champions League đêm nay',
-        category: 'Cúp C1',
-        date: '11/11/2026',
-        image: 'https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=160&auto=format&fit=crop&q=80'
-    }
-];
 
 export default function Profile() {
     const { user, isAuthenticated, logout, updateProfile, changePassword } = useAuth();
@@ -56,7 +19,7 @@ export default function Profile() {
     const [editPhone, setEditPhone] = useState(user?.phone || '');
     const [editAvatar, setEditAvatar] = useState(user?.avatar || '');
     const [editBio, setEditBio] = useState(user?.bio || '');
-    const [editFavoriteSports, setEditFavoriteSports] = useState<string[]>(user?.favoriteSports || ['Bóng đá']);
+    const [editFavoriteSports, setEditFavoriteSports] = useState<string[]>(user?.favoriteSports || []);
     const [editFavoriteTeam, setEditFavoriteTeam] = useState(user?.favoriteTeam || '');
     const [editLocation, setEditLocation] = useState(user?.location || '');
 
@@ -66,7 +29,7 @@ export default function Profile() {
     const [confirmNewPassword, setConfirmNewPassword] = useState('');
 
     // Danh sách bài viết đã lưu
-    const [savedArticles, setSavedArticles] = useState(INITIAL_SAVED_ARTICLES);
+    const [savedArticles, setSavedArticles] = useState<SavedArticle[]>([]);
 
     // Danh sách bình luận của chính người dùng
     const [userComments, setUserComments] = useState<Comment[]>(() => {
@@ -76,6 +39,23 @@ export default function Profile() {
 
     // Thông báo phản hồi
     const [alertMsg, setAlertMsg] = useState<{ type: 'success' | 'danger'; text: string } | null>(null);
+
+    useEffect(() => {
+        const syncSavedArticles = () => {
+            try {
+                setSavedArticles(getSavedArticles());
+            } catch (error) {
+                setAlertMsg({
+                    type: 'danger',
+                    text: error instanceof Error ? error.message : 'Không thể tải bài viết đã lưu.',
+                });
+            }
+        };
+
+        syncSavedArticles();
+        window.addEventListener('storage', syncSavedArticles);
+        return () => window.removeEventListener('storage', syncSavedArticles);
+    }, []);
 
     // Nếu chưa đăng nhập
     if (!isAuthenticated || !user) {
@@ -99,24 +79,13 @@ export default function Profile() {
         );
     }
 
-    // Xử lý bật/tắt môn thể thao yêu thích khi chọn
-    const handleToggleSport = (sportName: string) => {
-        setEditFavoriteSports(prev => {
-            if (prev.includes(sportName)) {
-                return prev.filter(s => s !== sportName);
-            } else {
-                return [...prev, sportName];
-            }
-        });
-    };
-
     // Khi người dùng bấm nút "Chỉnh sửa"
     const handleStartEdit = () => {
         setEditName(user.name);
         setEditPhone(user.phone || '');
         setEditAvatar(user.avatar || '');
         setEditBio(user.bio || '');
-        setEditFavoriteSports(user.favoriteSports || ['Bóng đá']);
+        setEditFavoriteSports(user.favoriteSports || []);
         setEditFavoriteTeam(user.favoriteTeam || '');
         setEditLocation(user.location || '');
         setIsEditing(true);
@@ -183,9 +152,16 @@ export default function Profile() {
     };
 
     // Xử lý bỏ lưu bài viết
-    const handleRemoveArticle = (id: number) => {
-        setSavedArticles(prev => prev.filter(a => a.id !== id));
-        setAlertMsg({ type: 'success', text: 'Đã bỏ lưu bài viết!' });
+    const handleRemoveArticle = (id: string | number) => {
+        try {
+            setSavedArticles(removeSavedArticles([String(id)]));
+            setAlertMsg({ type: 'success', text: 'Đã bỏ lưu bài viết!' });
+        } catch (error) {
+            setAlertMsg({
+                type: 'danger',
+                text: error instanceof Error ? error.message : 'Không thể bỏ lưu bài viết.',
+            });
+        }
     };
 
     // Xử lý xóa bình luận cá nhân
@@ -234,11 +210,7 @@ export default function Profile() {
                     <div className="col-12 col-md-4 col-lg-3">
                         <div className="card simple-card text-center p-3 mb-3">
                             <div className="avatar-box mb-3">
-                                <img
-                                    src={user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&auto=format&fit=crop&q=80'}
-                                    alt={user.name}
-                                    className="simple-avatar"
-                                />
+                                {user.avatar && <img src={user.avatar} alt={user.name} className="simple-avatar" />}
                             </div>
                             <h5 className="fw-bold text-dark mb-1">{user.name}</h5>
                             <p className="text-muted small mb-2">{user.email}</p>
@@ -415,7 +387,7 @@ export default function Profile() {
                                                 <div className="col-12 col-sm-6">
                                                     <div className="info-block">
                                                         <span className="info-label text-muted">Ngày tham gia:</span>
-                                                        <div className="info-val">{user.createdAt || '01/01/2026'}</div>
+                                                        <div className="info-val">{user.createdAt || 'Chưa cập nhật'}</div>
                                                     </div>
                                                 </div>
 
@@ -460,28 +432,19 @@ export default function Profile() {
                                                 <div className="text-muted small text-end mt-1">{editBio.length}/300 ký tự</div>
                                             </div>
 
-                                            {/* Môn thể thao yêu thích (chọn nhanh) */}
                                             <div className="mb-4">
-                                                <label className="form-label fw-semibold d-block">
-                                                    <i className="bi bi-heart me-1"></i> Môn thể thao yêu thích (bấm để chọn/bỏ chọn):
+                                                <label className="form-label fw-semibold" htmlFor="edit-sports">
+                                                    <i className="bi bi-heart me-1"></i> Môn thể thao yêu thích (phân cách bằng dấu phẩy):
                                                 </label>
-                                                <div className="d-flex flex-wrap gap-2">
-                                                    {ALL_SPORTS.map((sport) => {
-                                                        const isSelected = editFavoriteSports.includes(sport.name);
-                                                        return (
-                                                            <button
-                                                                key={sport.name}
-                                                                type="button"
-                                                                className={`btn btn-sm sport-toggle-btn ${isSelected ? 'btn-primary' : 'btn-outline-secondary'}`}
-                                                                onClick={() => handleToggleSport(sport.name)}
-                                                            >
-                                                                <span className="me-1">{sport.icon}</span>
-                                                                {sport.name}
-                                                                {isSelected && <i className="bi bi-check-lg ms-1"></i>}
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
+                                                <input
+                                                    id="edit-sports"
+                                                    type="text"
+                                                    className="form-control"
+                                                    value={editFavoriteSports.join(', ')}
+                                                    onChange={(e) => setEditFavoriteSports(
+                                                        e.target.value.split(',').map((sport) => sport.trim()).filter(Boolean)
+                                                    )}
+                                                />
                                             </div>
 
                                             <div className="row g-3">
@@ -554,20 +517,6 @@ export default function Profile() {
                                                     value={editAvatar}
                                                     onChange={(e) => setEditAvatar(e.target.value)}
                                                 />
-                                                {/* Ảnh mẫu chọn nhanh */}
-                                                <div className="mt-2 d-flex align-items-center gap-2">
-                                                    <span className="small text-muted">Chọn nhanh:</span>
-                                                    {PRESET_AVATARS.map((av, idx) => (
-                                                        <img
-                                                            key={idx}
-                                                            src={av}
-                                                            alt={`avatar-${idx}`}
-                                                            className={`preset-avatar-thumb ${editAvatar === av ? 'active-thumb' : ''}`}
-                                                            onClick={() => setEditAvatar(av)}
-                                                            title="Bấm để chọn ảnh này"
-                                                        />
-                                                    ))}
-                                                </div>
                                             </div>
 
                                             <div className="d-flex gap-2 mt-4 pt-2 border-top">
@@ -669,22 +618,26 @@ export default function Profile() {
                                         <div className="saved-articles-list d-flex flex-column gap-3">
                                             {savedArticles.map(article => (
                                                 <div key={article.id} className="saved-article-item d-flex align-items-center gap-3 p-2 border rounded">
-                                                    <img
-                                                        src={article.image}
-                                                        alt={article.title}
-                                                        className="saved-article-thumb rounded"
-                                                    />
+                                                    {article.imageUrl && (
+                                                        <img
+                                                            src={article.imageUrl}
+                                                            alt={article.title}
+                                                            className="saved-article-thumb rounded"
+                                                        />
+                                                    )}
                                                     <div className="flex-grow-1">
-                                                        <span className="badge bg-light text-primary border mb-1">
-                                                            {article.category}
-                                                        </span>
+                                                        {article.category && (
+                                                            <span className="badge bg-light text-primary border mb-1">
+                                                                {article.category}
+                                                            </span>
+                                                        )}
                                                         <h6 className="fw-bold mb-1 text-dark">
-                                                            <Link to="#" className="text-decoration-none text-dark hover-primary">
+                                                            <Link to={`/news/${encodeURIComponent(String(article.id))}`} className="text-decoration-none text-dark hover-primary">
                                                                 {article.title}
                                                             </Link>
                                                         </h6>
                                                         <span className="text-muted small">
-                                                            <i className="bi bi-clock me-1"></i>{article.date}
+                                                            <i className="bi bi-clock me-1"></i>{article.savedAt || article.createdAt}
                                                         </span>
                                                     </div>
                                                     <button

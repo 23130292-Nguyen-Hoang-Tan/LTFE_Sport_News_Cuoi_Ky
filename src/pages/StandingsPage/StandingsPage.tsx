@@ -29,9 +29,12 @@ interface SquadPlayer {
     number?: number;
 }
 
+const FREE_PLAN_LATEST_SEASON = 2024;
+
 export default function StandingsPage() {
     const [standings, setStandings] = useState<StandingTeam[]>([]);
-    const [selectedTeamId, setSelectedTeamId] = useState<number>(42); // Mặc định chọn Arsenal (ID: 42)
+    const [selectedTeamId, setSelectedTeamId] = useState<number | null>(null);
+    const [leagueSeason, setLeagueSeason] = useState<number | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -47,7 +50,8 @@ export default function StandingsPage() {
             try {
                 setLoading(true);
                 setError(null);
-                const response = await fetch('https://v3.football.api-sports.io/standings?league=39&season=2024', {
+                const season = FREE_PLAN_LATEST_SEASON;
+                const response = await fetch(`https://v3.football.api-sports.io/standings?league=39&season=${season}`, {
                     method: 'GET',
                     headers: {
                         'x-rapidapi-key': 'c27b9be1da61631964ca91448f39dbb8',
@@ -55,9 +59,15 @@ export default function StandingsPage() {
                     }
                 });
 
+                if (!response.ok) {
+                    throw new Error(`Máy chủ trả về mã lỗi ${response.status}.`);
+                }
+
                 const data = await response.json() as {
+                    errors?: Record<string, unknown>;
                     response?: Array<{
                         league: {
+                            season: number;
                             standings: Array<Array<{
                                 rank: number;
                                 team: { id: number; name: string; logo: string };
@@ -74,10 +84,21 @@ export default function StandingsPage() {
                     }>;
                 };
 
-                if (data.response && data.response.length > 0) {
-                    const rawTable = data.response[0].league.standings[0];
+                const apiErrors = Object.values(data.errors || {})
+                    .filter(Boolean)
+                    .map((apiError) => typeof apiError === 'string' ? apiError : JSON.stringify(apiError));
+                if (apiErrors.length > 0) {
+                    throw new Error(apiErrors.join('; '));
+                }
 
-                    const formattedTable: StandingTeam[] = rawTable.map((item) => {
+                const league = data.response?.[0]?.league;
+                const rawTable = league?.standings?.[0];
+                if (!league || !rawTable?.length) {
+                    throw new Error(`API không trả về bảng xếp hạng cho mùa giải ${season}/${season + 1}.`);
+                }
+
+                setLeagueSeason(league.season);
+                const formattedTable: StandingTeam[] = rawTable.map((item) => {
                         // Đường dẫn chuẩn của API-Football: item.goals và item.home / item.away
                         const gf = item.goals?.for ?? item.all?.goals?.for ?? 0;
                         const ga = item.goals?.against ?? item.all?.goals?.against ?? 0;
@@ -109,13 +130,14 @@ export default function StandingsPage() {
                             homeRecord: `${homeWin}W - ${homeDraw}D - ${homeLose}L`,
                             awayRecord: `${awayWin}W - ${awayDraw}D - ${awayLose}L`
                         };
-                    });
+                });
 
-                    setStandings(formattedTable);
-                }
+                setStandings(formattedTable);
             } catch (err) {
                 console.error(err);
-                setError('Không thể tải dữ liệu bảng xếp hạng.');
+                setError(err instanceof Error
+                    ? `Không thể tải dữ liệu bảng xếp hạng: ${err.message}`
+                    : 'Không thể tải dữ liệu bảng xếp hạng.');
             } finally {
                 setLoading(false);
             }
@@ -174,7 +196,7 @@ export default function StandingsPage() {
         <div className="standings-page-container">
             <div className="standings-header">
                 <h2>Bảng xếp hạng Ngoại Hạng Anh (Premier League)</h2>
-                <p>Mùa giải 2024/2025</p>
+                {leagueSeason !== null && <p>Mùa giải {leagueSeason}/{leagueSeason + 1}</p>}
             </div>
 
             <div className="standings-content-grid">
@@ -197,7 +219,7 @@ export default function StandingsPage() {
                             {standings.map((team) => (
                                 <tr
                                     key={team.id}
-                                    className={team.id === selectedTeamId ? "highlight-row cursor-pointer" : "cursor-pointer"}
+                                    className={team.id === (selectedTeam?.id ?? selectedTeamId) ? "highlight-row cursor-pointer" : "cursor-pointer"}
                                     onClick={() => handleSelectTeam(team.id)}
                                     title="Nhấn để xem thông tin đội bóng"
                                 >

@@ -104,7 +104,6 @@ export default function Navbar() {
                             <option value="default">Sắp xếp</option>
                             <option value="newest">Mới nhất</option>
                             <option value="oldest">Cũ nhất</option>
-                            <option value="popular">Phổ biến</option>
                         </select>
                         <button
                             type="button"
@@ -128,11 +127,11 @@ export default function Navbar() {
                     {isAuthenticated && user ? (
                         <div className="nav-dropdown">
                             <div className={`user-profile-trigger ${isProfile ? 'active-profile' : ''}`}>
-                                <img
-                                    src={user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80'}
-                                    alt={user.name || "User"}
-                                    className="user-avatar"
-                                />
+                                {user.avatar ? (
+                                    <img src={user.avatar} alt={user.name} className="user-avatar" />
+                                ) : (
+                                    <i className="bi bi-person-circle user-avatar" aria-hidden="true"></i>
+                                )}
                                 <span className="username" title={user.name}>{user.name || "Người dùng"}</span>
                             </div>
                             <div className="dropdown-content dropdown-right shadow">

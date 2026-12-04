@@ -26,10 +26,10 @@ export default function NewsDetail({ news }: NewsDetailProps) {
             <div className="news-meta-bar">
                 {/* tác giả */}
                 <div className="news-author-info">
-                    <img src="https://via.placeholder.com/38" alt={news.author} className="author-avatar" />
+                    <i className="bi bi-person-circle author-avatar" aria-hidden="true"></i>
                     <div>
-                        <span className="author-name">{news.author}</span>
-                        <i className="bi bi-check-circle-fill author-tick ms-1"></i>
+                        {news.author && <span className="author-name">{news.author}</span>}
+                        {news.author && <i className="bi bi-check-circle-fill author-tick ms-1"></i>}
                         <span className="publish-time ms-2">{news.createdAt}</span>
                     </div>
                 </div>
@@ -52,13 +52,12 @@ export default function NewsDetail({ news }: NewsDetailProps) {
 
             {/* nội dung chi tiết */}
             <div className="news-content">
-                <figure>
-                    <img
-                        src={news.imageUrl}
-                        alt={news.title}
-                    />
-                    <figcaption>{news.title}</figcaption>
-                </figure>
+                {news.imageUrl && (
+                    <figure>
+                        <img src={news.imageUrl} alt={news.title} />
+                        <figcaption>{news.title}</figcaption>
+                    </figure>
+                )}
 
                 <p>{news.content || news.description}</p>
             </div>

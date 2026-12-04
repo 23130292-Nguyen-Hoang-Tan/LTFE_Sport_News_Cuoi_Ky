@@ -15,85 +15,57 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const USERS_STORAGE_KEY = 'thethao247_registered_users';
 const CURRENT_USER_KEY = 'thethao247_currentUser';
+const LEGACY_DEMO_USER_IDS = new Set(['user-001', 'user-002', 'user-003']);
 
-// Danh sách tài khoản mặc định để kiểm thử nhanh
-const DEFAULT_USERS: Array<User & { password: string }> = [
-    {
-        id: 'user-001',
-        name: 'Đặng Thanh Tân',
-        email: 'admin@thethao247.vn',
-        password: '123456',
-        role: 'admin',
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
-        phone: '0901234567',
-        createdAt: '2026-01-01',
-        bio: 'Đam mê thể thao, đặc biệt là bóng đá và phân tích chiến thuật các giải đấu hàng đầu châu Âu.',
-        favoriteSports: ['Bóng đá', 'Bóng rổ', 'Esports'],
-        favoriteTeam: 'Real Madrid',
-        location: 'TP. Hồ Chí Minh'
-    },
-    {
-        id: 'user-002',
-        name: 'Anh7CR7',
-        email: 'cr7@thethao247.vn',
-        password: '123456',
-        role: 'user',
-        avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&auto=format&fit=crop&q=80',
-        phone: '0912345678',
-        createdAt: '2026-02-15',
-        bio: 'Siuuuu! Thể thao là cuộc sống, luôn nỗ lực tập luyện và rèn luyện thể lực mỗi ngày.',
-        favoriteSports: ['Bóng đá', 'Bơi lội'],
-        favoriteTeam: 'Al-Nassr / Real Madrid',
-        location: 'Madeira, Bồ Đào Nha'
-    },
-    {
-        id: 'user-003',
-        name: 'Người Dùng Thể Thao',
-        email: 'user@thethao247.vn',
-        password: '123456',
-        role: 'user',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
-        phone: '0987654321',
-        createdAt: '2026-03-10',
-        bio: 'Người hâm mộ thể thao phong trào, thích đá bóng và đánh cầu lông cùng bạn bè vào cuối tuần.',
-        favoriteSports: ['Bóng đá', 'Cầu lông'],
-        favoriteTeam: 'Manchester United',
-        location: 'Đà Nẵng'
+function isLegacyDemoUser(user: { id?: string }): boolean {
+    return !!user.id && LEGACY_DEMO_USER_IDS.has(user.id);
+}
+
+function getRegisteredUsers(): Array<User & { password: string }> {
+    const rawUsers = localStorage.getItem(USERS_STORAGE_KEY);
+    const users: Array<User & { password: string }> = rawUsers ? JSON.parse(rawUsers) : [];
+    if (!Array.isArray(users)) {
+        throw new Error('Dữ liệu tài khoản không hợp lệ.');
     }
-];
+
+    const registeredUsers = users.filter((storedUser) => !isLegacyDemoUser(storedUser));
+    if (registeredUsers.length !== users.length) {
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(registeredUsers));
+    }
+    return registeredUsers;
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(() => {
         try {
             const savedUser = localStorage.getItem(CURRENT_USER_KEY) || sessionStorage.getItem(CURRENT_USER_KEY);
-            return savedUser ? JSON.parse(savedUser) : null;
+            if (!savedUser) return null;
+
+            const parsedUser = JSON.parse(savedUser) as User;
+            if (isLegacyDemoUser(parsedUser)) {
+                localStorage.removeItem(CURRENT_USER_KEY);
+                sessionStorage.removeItem(CURRENT_USER_KEY);
+                return null;
+            }
+            return parsedUser;
         } catch {
             return null;
         }
     });
 
-    // Khởi tạo danh sách user mẫu vào localStorage nếu chưa có
     useEffect(() => {
         try {
-            const existingUsers = localStorage.getItem(USERS_STORAGE_KEY);
-            if (!existingUsers) {
-                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(DEFAULT_USERS));
-            }
-        } catch (e) {
-            console.error('Không thể truy cập localStorage', e);
+            getRegisteredUsers();
+        } catch (error) {
+            console.error('Không thể dọn dữ liệu tài khoản cũ.', error);
         }
     }, []);
 
     const login = async ({ email, password, remember = true }: LoginCredentials): Promise<{ success: boolean; message?: string }> => {
-        await new Promise((resolve) => setTimeout(resolve, 300));
-
         try {
-            const rawUsers = localStorage.getItem(USERS_STORAGE_KEY);
-            const registeredUsers: Array<User & { password: string }> = rawUsers ? JSON.parse(rawUsers) : DEFAULT_USERS;
+            const registeredUsers = getRegisteredUsers();
 
-            const allUsers = [...DEFAULT_USERS, ...registeredUsers.filter(u => !DEFAULT_USERS.some(d => d.email === u.email))];
-
-            const foundUser = allUsers.find(
+            const foundUser = registeredUsers.find(
                 (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password
             );
 
@@ -109,13 +81,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 name: foundUser.name,
                 email: foundUser.email,
                 role: foundUser.role,
-                avatar: foundUser.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+                avatar: foundUser.avatar,
                 phone: foundUser.phone,
                 createdAt: foundUser.createdAt,
-                bio: foundUser.bio || 'Người hâm mộ thể thao 247.',
-                favoriteSports: foundUser.favoriteSports || ['Bóng đá'],
-                favoriteTeam: foundUser.favoriteTeam || 'Chưa cập nhật',
-                location: foundUser.location || 'Việt Nam'
+                bio: foundUser.bio,
+                favoriteSports: foundUser.favoriteSports,
+                favoriteTeam: foundUser.favoriteTeam,
+                location: foundUser.location
             };
 
             setUser(safeUser);
@@ -138,11 +110,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     const register = async ({ name, email, password }: RegisterCredentials): Promise<{ success: boolean; message?: string }> => {
-        await new Promise((resolve) => setTimeout(resolve, 300));
-
         try {
-            const rawUsers = localStorage.getItem(USERS_STORAGE_KEY);
-            const registeredUsers: Array<User & { password: string }> = rawUsers ? JSON.parse(rawUsers) : [...DEFAULT_USERS];
+            const registeredUsers = getRegisteredUsers();
 
             const exists = registeredUsers.some((u) => u.email.toLowerCase() === email.trim().toLowerCase());
             if (exists) {
@@ -158,12 +127,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 email: email.trim().toLowerCase(),
                 password,
                 role: 'user',
-                avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
                 createdAt: new Date().toISOString().split('T')[0],
-                bio: 'Thành viên mới tham gia cộng đồng Thể Thao 247.',
-                favoriteSports: ['Bóng đá'],
-                favoriteTeam: 'Chưa cập nhật',
-                location: 'Việt Nam'
+                favoriteSports: []
             };
 
             registeredUsers.push(newUser);
@@ -247,8 +212,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         try {
-            const rawUsers = localStorage.getItem(USERS_STORAGE_KEY);
-            const list: Array<User & { password: string }> = rawUsers ? JSON.parse(rawUsers) : DEFAULT_USERS;
+            const list = getRegisteredUsers();
 
             const targetUser = list.find(u => u.email.toLowerCase() === user.email.toLowerCase());
             if (!targetUser || targetUser.password !== oldPass) {
