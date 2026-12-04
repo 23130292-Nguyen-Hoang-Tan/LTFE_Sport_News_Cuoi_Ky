@@ -187,7 +187,7 @@ export default function SavedArticles() {
                                     </h5>
                                     
                                     <div className="card-meta text-muted small mt-auto pt-3 d-flex justify-content-between align-items-center">
-                                        <span>{article.author || 'Thể Thao 247'}</span>
+                                        <span>{article.author}</span>
                                         <span>
                                             {article.savedAt
                                                 ? `Lưu ngày: ${new Date(article.savedAt).toLocaleDateString('vi-VN')}`

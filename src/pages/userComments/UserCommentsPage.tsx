@@ -5,13 +5,6 @@ import type { Comment } from '../../types/comment';
 import { getStoredComments, saveStoredComments } from '../../data/userComments';
 import './UserCommentsPage.css';
 
-const TOPIC_OPTIONS = [
-    'Diễn đàn Thể Thao 247',
-    'Arsenal 2-1 Chelsea • Ngoại Hạng Anh',
-    'Cúp C1 • UEFA Champions League',
-    'Thảo luận chuyển nhượng'
-];
-
 export default function UserCommentsPage() {
     const { user, isAuthenticated } = useAuth();
 
@@ -19,7 +12,7 @@ export default function UserCommentsPage() {
     const [searchQuery, setSearchQuery] = useState('');
     const [sortBy, setSortBy] = useState<'newest' | 'popular'>('newest');
     const [newCommentText, setNewCommentText] = useState('');
-    const [selectedTopic, setSelectedTopic] = useState(TOPIC_OPTIONS[0]);
+    const [selectedTopic, setSelectedTopic] = useState('');
 
     // State chỉnh sửa bình luận trực tiếp
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -75,13 +68,13 @@ export default function UserCommentsPage() {
             id: 'cmt-' + Date.now(),
             authorId: user.id,
             authorName: user.name,
-            authorAvatar: user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+            authorAvatar: user.avatar || '',
             authorRole: user.role,
             content: trimmed,
             createdAt: 'Vừa xong',
             likes: 0,
             isLiked: false,
-            topic: selectedTopic
+            topic: selectedTopic.trim() || undefined
         };
 
         const updated = [newComment, ...allComments];
@@ -170,11 +163,11 @@ export default function UserCommentsPage() {
                     <div className="col-12 col-lg-4">
                         <div className="card border-0 shadow-sm p-4 mb-3 user-interests-card">
                             <div className="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom">
-                                <img
-                                    src={user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80'}
-                                    alt={user.name}
-                                    className="rounded-circle interest-user-avatar"
-                                />
+                                {user.avatar ? (
+                                    <img src={user.avatar} alt={user.name} className="rounded-circle interest-user-avatar" />
+                                ) : (
+                                    <i className="bi bi-person-circle interest-user-avatar" aria-hidden="true"></i>
+                                )}
                                 <div>
                                     <div className="d-flex align-items-center gap-2">
                                         <h6 className="fw-bold text-dark mb-0">{user.name}</h6>
@@ -271,16 +264,14 @@ export default function UserCommentsPage() {
                                     <label htmlFor="quick-comment-input" className="form-label small fw-bold text-dark mb-0">
                                         <i className="bi bi-plus-circle me-1 text-primary"></i>Viết bình luận mới
                                     </label>
-                                    <select
-                                        className="form-select form-select-sm w-auto"
+                                    <input
+                                        type="text"
+                                        className="form-control form-control-sm w-auto"
                                         value={selectedTopic}
                                         onChange={(e) => setSelectedTopic(e.target.value)}
-                                        aria-label="Chọn chủ đề bình luận"
-                                    >
-                                        {TOPIC_OPTIONS.map((topic) => (
-                                            <option key={topic} value={topic}>{topic}</option>
-                                        ))}
-                                    </select>
+                                        aria-label="Chủ đề bình luận"
+                                        placeholder="Chủ đề (không bắt buộc)"
+                                    />
                                 </div>
                                 <textarea
                                     id="quick-comment-input"
@@ -361,17 +352,21 @@ export default function UserCommentsPage() {
                                             <div key={cmt.id} className="my-comment-card p-3 rounded border bg-white">
                                                 <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
                                                     <div className="d-flex align-items-center gap-2">
-                                                        <img
-                                                            src={user.avatar || cmt.authorAvatar}
-                                                            alt={user.name}
-                                                            className="rounded-circle my-comment-avatar"
-                                                        />
+                                                        {(user.avatar || cmt.authorAvatar) ? (
+                                                            <img
+                                                                src={user.avatar || cmt.authorAvatar}
+                                                                alt={user.name}
+                                                                className="rounded-circle my-comment-avatar"
+                                                            />
+                                                        ) : (
+                                                            <i className="bi bi-person-circle my-comment-avatar" aria-hidden="true"></i>
+                                                        )}
                                                         <div>
                                                             <div className="d-flex align-items-center gap-2 flex-wrap">
                                                                 <span className="fw-bold text-dark small">{user.name}</span>
                                                                 <span className="badge comment-topic-badge">
                                                                     <i className="bi bi-tag-fill me-1"></i>
-                                                                    {cmt.topic || 'Diễn đàn Thể Thao 247'}
+                                                                    {cmt.topic || 'Chủ đề không có'}
                                                                 </span>
                                                             </div>
                                                             <div className="text-muted d-flex align-items-center gap-2" style={{ fontSize: '12px' }}>

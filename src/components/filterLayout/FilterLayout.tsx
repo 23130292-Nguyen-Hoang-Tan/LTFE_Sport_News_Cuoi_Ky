@@ -59,9 +59,6 @@ export default function FilterLayout({ children }: FilterLayoutProps) {
         if (sortBy === "oldest") {
             return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
         }
-        if (sortBy === "popular") {
-            return (b.viewsCount || 0) - (a.viewsCount || 0);
-        }
         return 0;
     });
 
@@ -69,7 +66,6 @@ export default function FilterLayout({ children }: FilterLayoutProps) {
     const sortLabels: Record<string, string> = {
         newest: "Mới nhất",
         oldest: "Cũ nhất",
-        popular: "Phổ biến",
     };
 
     return (

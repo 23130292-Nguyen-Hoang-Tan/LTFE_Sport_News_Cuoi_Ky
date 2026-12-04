@@ -52,7 +52,7 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận',
             id: 'cmt-' + Date.now(),
             authorId: user.id,
             authorName: user.name,
-            authorAvatar: user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80',
+            authorAvatar: user.avatar || '',
             authorRole: user.role,
             content: trimmed,
             createdAt: 'Vừa xong',
@@ -97,7 +97,9 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận',
     };
 
     // Lọc theo matchId (nếu có) và sắp xếp
-    const filteredComments = comments.filter(c => matchId === undefined || c.matchId === matchId);
+    const filteredComments = comments.filter(c =>
+        c.authorId === user?.id && (matchId === undefined || c.matchId === matchId)
+    );
 
     const sortedComments = [...filteredComments].sort((a, b) => {
         if (sortBy === 'popular') {
@@ -161,11 +163,11 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận',
                 {isAuthenticated && user ? (
                     <form onSubmit={handleSubmit} className="comment-form mb-4 p-3 bg-light rounded border text-start">
                         <div className="d-flex gap-3 align-items-start">
-                            <img
-                                src={user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80'}
-                                alt={user.name}
-                                className="comment-user-avatar rounded-circle flex-shrink-0"
-                            />
+                            {user.avatar ? (
+                                <img src={user.avatar} alt={user.name} className="comment-user-avatar rounded-circle flex-shrink-0" />
+                            ) : (
+                                <i className="bi bi-person-circle comment-user-avatar flex-shrink-0" aria-hidden="true"></i>
+                            )}
                             <div className="flex-grow-1 text-start">
                                 <div className="d-flex align-items-center gap-2 mb-2">
                                     <span className="fw-bold text-dark small">{user.name}</span>
@@ -226,11 +228,15 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận',
                             return (
                                 <div key={comment.id} className="comment-item py-3 border-bottom text-start">
                                     <div className="d-flex gap-3 align-items-start">
-                                        <img
-                                            src={comment.authorAvatar}
-                                            alt={comment.authorName}
-                                            className="comment-item-avatar rounded-circle flex-shrink-0"
-                                        />
+                                        {comment.authorAvatar ? (
+                                            <img
+                                                src={comment.authorAvatar}
+                                                alt={comment.authorName}
+                                                className="comment-item-avatar rounded-circle flex-shrink-0"
+                                            />
+                                        ) : (
+                                            <i className="bi bi-person-circle comment-item-avatar flex-shrink-0" aria-hidden="true"></i>
+                                        )}
                                         <div className="flex-grow-1 text-start">
                                             <div className="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
                                                 <div className="d-flex align-items-center gap-2">

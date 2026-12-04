@@ -13,7 +13,7 @@ function FeatureNews({ news }: FeatureNewsProps) {
         <div className="news-card">
             {/* ảnh */}
             <Link to={detailUrl} className="news-thumb d-block">
-                <img src={news?.imageUrl} alt={news?.title} className="w-100" />
+                {news.imageUrl && <img src={news.imageUrl} alt={news.title} className="w-100" />}
             </Link>
 
             {/* nội dung bài viết */}
@@ -35,7 +35,9 @@ function FeatureNews({ news }: FeatureNewsProps) {
             <i className="bi bi-person-circle text-danger"></i> {news?.author}
           </span>
                     <span className="d-flex align-items-center gap-1">
-            <i className="bi bi-chat-dots"></i> {news?.commentsCount}
+            {news.commentsCount !== undefined && (
+                <><i className="bi bi-chat-dots"></i> {news.commentsCount}</>
+            )}
           </span>
                 </div>
             </div>

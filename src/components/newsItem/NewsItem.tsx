@@ -8,14 +8,14 @@ interface NewsItemProps {
 }
 
 export default function NewsItem({ news, variant = "horizontal" }: NewsItemProps) {
-    const newsLink = `/news/${news.id || 1}`;
+    const newsLink = `/news/${encodeURIComponent(String(news.id))}`;
 
     // kểu 1 1 dòng 3 bài
     if (variant === "grid") {
         return (
             <div className="news-item h-100 pb-2">
                 <Link to={newsLink} className="d-block overflow-hidden rounded mb-2">
-                    <img src={news.imageUrl} alt={news.title} className="w-100 object-fit-cover rounded" style={{ aspectRatio: "16/9" }} />
+                    {news.imageUrl && <img src={news.imageUrl} alt={news.title} className="w-100 object-fit-cover rounded" style={{ aspectRatio: "16/9" }} />}
                 </Link>
                 <h5 className="fw-bold fs-6 mb-1">
                     <Link to={newsLink} className="text-dark text-decoration-none line-clamp-2 hover-red">
@@ -23,8 +23,8 @@ export default function NewsItem({ news, variant = "horizontal" }: NewsItemProps
                     </Link>
                 </h5>
                 <div className="d-flex align-items-center gap-2 text-muted" style={{ fontSize: "12px" }}>
-                    <span>{news.author}</span>
-                    <span>💬 {news.commentsCount || 0}</span>
+                    {news.author && <span>{news.author}</span>}
+                    {news.commentsCount !== undefined && <span>💬 {news.commentsCount}</span>}
                 </div>
             </div>
         );
@@ -36,7 +36,7 @@ export default function NewsItem({ news, variant = "horizontal" }: NewsItemProps
             <div className="news-item py-2 border-bottom row g-2 align-items-center">
                 <div className="col-4">
                     <Link to={newsLink} className="d-block overflow-hidden rounded">
-                        <img src={news.imageUrl} alt={news.title} className="w-100 object-fit-cover rounded" style={{ aspectRatio: "4/3" }} />
+                        {news.imageUrl && <img src={news.imageUrl} alt={news.title} className="w-100 object-fit-cover rounded" style={{ aspectRatio: "4/3" }} />}
                     </Link>
                 </div>
                 <div className="col-8">
@@ -45,7 +45,7 @@ export default function NewsItem({ news, variant = "horizontal" }: NewsItemProps
                             {news.title}
                         </Link>
                     </h5>
-                    <div className="text-muted" style={{ fontSize: "12px" }}>{news.author}</div>
+                    {news.author && <div className="text-muted" style={{ fontSize: "12px" }}>{news.author}</div>}
                 </div>
             </div>
         );
@@ -56,7 +56,7 @@ export default function NewsItem({ news, variant = "horizontal" }: NewsItemProps
         <div className="news-item py-3 border-bottom row g-3">
             <div className="col-4 col-md-3">
                 <Link to={newsLink} className="d-block overflow-hidden rounded">
-                    <img src={news.imageUrl} alt={news.title} className="w-100 object-fit-cover rounded" style={{ aspectRatio: "16/10" }} />
+                    {news.imageUrl && <img src={news.imageUrl} alt={news.title} className="w-100 object-fit-cover rounded" style={{ aspectRatio: "16/10" }} />}
                 </Link>
             </div>
             <div className="col-8 col-md-9">
@@ -66,8 +66,8 @@ export default function NewsItem({ news, variant = "horizontal" }: NewsItemProps
                     </Link>
                 </h5>
                 <div className="d-flex align-items-center gap-2 mb-2 text-muted" style={{ fontSize: "12px" }}>
-                    <span>{news.author}</span>
-                    <span>💬 {news.commentsCount || 0}</span>
+                    {news.author && <span>{news.author}</span>}
+                    {news.commentsCount !== undefined && <span>💬 {news.commentsCount}</span>}
                 </div>
                 <p className="text-secondary mb-0 line-clamp-2" style={{ fontSize: "13px" }}>{news.description}</p>
             </div>

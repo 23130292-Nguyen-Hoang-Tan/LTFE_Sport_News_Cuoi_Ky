@@ -46,7 +46,7 @@ export default function Sidebar({ category }: SidebarProps) {
                     </Link>
                     <Link to="/standings" className="useful-item d-flex align-items-center px-3 py-2 text-decoration-none">
                         <i className="bi bi-chevron-right me-2 fw-bold"></i>
-                        <span>Premier League (2024/2025)</span>
+                        <span>Premier League</span>
                     </Link>
                     <Link to="/saved-articles" className="useful-item d-flex align-items-center px-3 py-2 text-decoration-none">
                         <i className="bi bi-chevron-right me-2 fw-bold"></i>

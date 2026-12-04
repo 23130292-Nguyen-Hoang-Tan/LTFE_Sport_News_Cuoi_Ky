@@ -49,13 +49,6 @@ export default function Login() {
         }
     };
 
-    // Điền nhanh tài khoản mẫu
-    const handleQuickFill = (demoEmail: string, demoPass: string) => {
-        setEmail(demoEmail);
-        setPassword(demoPass);
-        setError(null);
-    };
-
     return (
         <div className="login-page">
             <div className="login-card-wrapper">
@@ -127,7 +120,7 @@ export default function Login() {
                                     href="#forgot"
                                     onClick={(e) => {
                                         e.preventDefault();
-                                        alert('Vui lòng liên hệ quản trị viên (admin@thethao247.vn) hoặc dùng mật khẩu mặc định "123456" để đăng nhập.');
+                                        setError('Chức năng đặt lại mật khẩu hiện chưa khả dụng.');
                                     }}
                                     className="forgot-password-link"
                                 >
@@ -189,32 +182,6 @@ export default function Login() {
                             )}
                         </button>
                     </form>
-
-                    {/* Tài khoản demo để tiện chấm bài / kiểm thử */}
-                    <div className="demo-accounts-box mt-4">
-                        <div className="demo-title">
-                            <i className="bi bi-lightning-charge-fill text-warning me-1"></i>
-                            Tài khoản mẫu (Nhấp để điền nhanh):
-                        </div>
-                        <div className="demo-chips">
-                            <button
-                                type="button"
-                                className="demo-chip-btn"
-                                onClick={() => handleQuickFill('admin@thethao247.vn', '123456')}
-                            >
-                                <span className="badge bg-danger me-1">Admin</span>
-                                admin@thethao247.vn (123456)
-                            </button>
-                            <button
-                                type="button"
-                                className="demo-chip-btn"
-                                onClick={() => handleQuickFill('cr7@thethao247.vn', '123456')}
-                            >
-                                <span className="badge bg-primary me-1">User</span>
-                                cr7@thethao247.vn (123456)
-                            </button>
-                        </div>
-                    </div>
 
                     {/* Chuyển sang Đăng ký */}
                     <div className="login-footer text-center mt-4 pt-3 border-top">
