@@ -1,14 +1,48 @@
 import { Link } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import './NewsDetail.css';
 import NewsComment from "../newsComment/NewsComment.tsx";
 import type { NewsType } from "../../data/news.ts";
-import {FALLBACK_NEWS_IMAGE} from "../../service/rssService.ts";
+import {FALLBACK_NEWS_IMAGE, fetchArticleContent} from "../../service/rssService.ts";
 
 interface NewsDetailProps {
     news?: NewsType;
 }
 
 export default function NewsDetail({ news }: NewsDetailProps) {
+    const [fullHtml, setFullHtml] = useState<string>('');
+    const [loading, setLoading] = useState<boolean>(false);
+
+    useEffect(() => {
+        const targetUrl =
+            news?.sourceUrl ||
+            (news?.id ? `https://thethao247.vn/${news.id}.html` : '');
+
+        let isMounted = true;
+
+        const loadArticle = async () => {
+            if (!targetUrl) {
+                setFullHtml('');
+                return;
+            }
+
+            setLoading(true);
+            setFullHtml('');
+
+            const html = await fetchArticleContent(targetUrl);
+            if (isMounted) {
+                setFullHtml(html);
+                setLoading(false);
+            }
+        };
+
+        loadArticle();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [news?.id, news?.sourceUrl]);
+
     if (!news) return null;
 
     return (
@@ -57,15 +91,23 @@ export default function NewsDetail({ news }: NewsDetailProps) {
 
             {/* nội dung chi tiết */}
             <div className="news-content">
-                <figure>
-                    <img
-                        src={news.imageUrl}
-                        alt={news.title}
-                    />
-                    <figcaption>{news.title}</figcaption>
-                </figure>
+                {loading ? (
+                    <p>Đang tải nội dung chi tiết bài viết...</p>
+                ) : fullHtml ? (
+                    <div dangerouslySetInnerHTML={{ __html: fullHtml }} />
+                ) : (
+                    <>
+                        <figure>
+                            <img
+                                src={news.imageUrl}
+                                alt={news.title}
+                            />
+                            <figcaption>{news.title}</figcaption>
+                        </figure>
 
-                <p>{news.content || news.description}</p>
+                        <p>{news.content || news.description}</p>
+                    </>
+                )}
             </div>
 
             {/* thẻ tag bài viết */}
