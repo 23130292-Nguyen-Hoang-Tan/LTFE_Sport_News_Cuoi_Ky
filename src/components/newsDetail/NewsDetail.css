@@ -200,3 +200,36 @@
     background-color: #1a3c8b;
     color: #ffffff;
 }
+
+/* 3 mức cỡ chữ */
+.news-sapo.font-small { font-size: 15px; }
+.news-sapo.font-normal { font-size: 17px; }
+.news-sapo.font-large { font-size: 20px; }
+
+.news-content.font-small { font-size: 14px; line-height: 1.6; }
+.news-content.font-normal { font-size: 16px; line-height: 1.6; }
+.news-content.font-large { font-size: 19px; line-height: 1.7; }
+
+/* nút sang bài viết gốc */
+.news-source-wrapper {
+    margin: 20px 0;
+}
+
+.btn-read-original {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 1px solid #0d6efd;
+    border-radius: 6px;
+    color: #0d6efd;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-read-original:hover {
+    background-color: #0d6efd;
+    color: #fff;
+}
