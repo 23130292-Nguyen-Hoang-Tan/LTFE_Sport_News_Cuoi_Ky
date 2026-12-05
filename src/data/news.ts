@@ -1,5 +1,6 @@
 export interface NewsType {
     id: string | number;
+    sourceUrl?: string;
     title: string;
     description?: string;
     summary?: string;

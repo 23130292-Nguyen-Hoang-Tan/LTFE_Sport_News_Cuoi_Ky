@@ -1,6 +1,7 @@
 import "./NewsItem.css";
 import { Link } from "react-router-dom";
 import type { NewsType } from "../../data/news.ts";
+import { FALLBACK_NEWS_IMAGE } from '../../service/rssService.ts';
 
 interface NewsItemProps {
     news: NewsType;
@@ -15,7 +16,11 @@ export default function NewsItem({ news, variant = "horizontal" }: NewsItemProps
         return (
             <div className="news-item h-100 pb-2">
                 <Link to={newsLink} className="d-block overflow-hidden rounded mb-2">
-                    {news.imageUrl && <img src={news.imageUrl} alt={news.title} className="w-100 object-fit-cover rounded" style={{ aspectRatio: "16/9" }} />}
+                    <img src={news.imageUrl} alt={news.title} className="w-100 object-fit-cover rounded" style={{ aspectRatio: "16/9" }}
+                         onError={(e) => {
+                             e.currentTarget.onerror = null; // ngắt nếu ảnh dự phòng lỗi
+                             e.currentTarget.src = FALLBACK_NEWS_IMAGE;
+                         }}/>
                 </Link>
                 <h5 className="fw-bold fs-6 mb-1">
                     <Link to={newsLink} className="text-dark text-decoration-none line-clamp-2 hover-red">
