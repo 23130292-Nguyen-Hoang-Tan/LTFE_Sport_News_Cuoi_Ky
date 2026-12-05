@@ -1,49 +1,28 @@
 import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import './NewsDetail.css';
 import NewsComment from "../newsComment/NewsComment.tsx";
 import type { NewsType } from "../../data/news.ts";
-import {FALLBACK_NEWS_IMAGE, fetchArticleContent} from "../../service/rssService.ts";
+import {FALLBACK_NEWS_IMAGE} from "../../service/rssService.ts";
 
 interface NewsDetailProps {
     news?: NewsType;
 }
 
 export default function NewsDetail({ news }: NewsDetailProps) {
-    const [fullHtml, setFullHtml] = useState<string>('');
-    const [loading, setLoading] = useState<boolean>(false);
+    //cỡ chữ mặc định là 16px
+    const [fontSize, setFontSize] = useState<'small' | 'normal' | 'large'>('normal');
 
-    useEffect(() => {
-        const targetUrl =
-            news?.sourceUrl ||
-            (news?.id ? `https://thethao247.vn/${news.id}.html` : '');
-
-        let isMounted = true;
-
-        const loadArticle = async () => {
-            if (!targetUrl) {
-                setFullHtml('');
-                return;
-            }
-
-            setLoading(true);
-            setFullHtml('');
-
-            const html = await fetchArticleContent(targetUrl);
-            if (isMounted) {
-                setFullHtml(html);
-                setLoading(false);
-            }
-        };
-
-        loadArticle();
-
-        return () => {
-            isMounted = false;
-        };
-    }, [news?.id, news?.sourceUrl]);
+    //tăng giảm size chữ (14px đến 22px)
+    const handleDecreaseFont = () =>
+        setFontSize((prev) => (prev === 'large' ? 'normal' : 'small'));
+    const handleIncreaseFont = () =>
+        setFontSize((prev) => (prev === 'small' ? 'normal' : 'large'));
 
     if (!news) return null;
+
+    //link bài viết gốc
+    const originalUrl = news.sourceUrl || `https://thethao247.vn/${news.id}.html`;
 
     return (
         <article className="news-detail-container">
@@ -79,35 +58,53 @@ export default function NewsDetail({ news }: NewsDetailProps) {
                     <Link to="#" className="btn-action-icon" title="Facebook"><i className="bi bi-facebook"></i></Link>
                     <Link to="#" className="btn-action-icon" title="Zalo"><b>Z</b></Link>
                     <Link to="#" className="btn-action-icon" title="In bài viết"><i className="bi bi-printer"></i></Link>
-                    <button className="btn-font-size ms-1">A</button>
-                    <button className="btn-font-size">A<sup>+</sup></button>
+                    <button
+                        type="button"
+                        className="btn-font-size ms-1"
+                        onClick={handleDecreaseFont}
+                        title="Giảm cỡ chữ"
+                    >
+                        A<sup>-</sup>
+                    </button>
+                    <button
+                        type="button"
+                        className="btn-font-size"
+                        onClick={handleIncreaseFont}
+                        title="Tăng cỡ chữ"
+                    >
+                        A<sup>+</sup>
+                    </button>
                 </div>
             </div>
 
             {/* đoạn sapo */}
-            <div className="news-sapo">
+            <div className={`news-sapo font-${fontSize}`}>
                 {news.summary || news.description}
             </div>
 
             {/* nội dung chi tiết */}
-            <div className="news-content">
-                {loading ? (
-                    <p>Đang tải nội dung chi tiết bài viết...</p>
-                ) : fullHtml ? (
-                    <div dangerouslySetInnerHTML={{ __html: fullHtml }} />
-                ) : (
-                    <>
-                        <figure>
-                            <img
-                                src={news.imageUrl}
-                                alt={news.title}
-                            />
-                            <figcaption>{news.title}</figcaption>
-                        </figure>
+            <div className={`news-content font-${fontSize}`}>
+                <figure>
+                    <img
+                        src={news.imageUrl}
+                        alt={news.title}
+                    />
+                    <figcaption>{news.title}</figcaption>
+                </figure>
 
-                        <p>{news.content || news.description}</p>
-                    </>
-                )}
+                <p>{news.content || news.description}</p>
+
+                {/* dẫn sang trang bai viet thethao247 */}
+                <div className="news-source-wrapper">
+                    <a
+                        href={originalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-read-original"
+                    >
+                        Đọc bài viết gốc tại Thể Thao 247 <i className="bi bi-box-arrow-up-right"></i>
+                    </a>
+                </div>
             </div>
 
             {/* thẻ tag bài viết */}

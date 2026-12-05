@@ -133,46 +133,5 @@ export async function fetchAllData(): Promise<NewsType[]> {
     return Array.from(uniqueMap.values());
 }
 
-//lấy trang chi tiết bài viết
-export async function fetchArticleContent(sourceUrl?: string): Promise<string> {
-    if (!sourceUrl) return '';
 
-    try {
-        const proxyPath = sourceUrl.replace(/^https?:\/\/thethao247\.vn/i, '/tt247');
-        const res = await fetch(proxyPath);
-        if (!res.ok) return '';
-
-        const htmlText = await res.text();
-        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-
-        const contentEl =
-            doc.querySelector('#main-detail') ||
-            doc.querySelector('.content_detail') ||
-            doc.querySelector('.fck_detail') ||
-            doc.querySelector('.detail-content');
-
-        if (!contentEl) return '';
-
-        contentEl
-            .querySelectorAll('script, style, iframe, .ads, .related-news, .box-tin-lien-quan, .tags-box')
-            .forEach((el) => el.remove());
-
-        contentEl.querySelectorAll('img').forEach((img) => {
-            const realSrc =
-                img.getAttribute('data-src') ||
-                img.getAttribute('data-original') ||
-                img.getAttribute('src') ||
-                '';
-
-            if (realSrc) {
-                img.setAttribute('src', realSrc.replace(/^http:\/\//i, 'https://'));
-            }
-        });
-
-        return contentEl.innerHTML;
-    } catch (error) {
-        console.error(`Lỗi fetch chi tiết bài báo (${sourceUrl}):`, error);
-        return '';
-    }
-}
 
