@@ -64,7 +64,7 @@ export default function Navbar() {
 
                     {/* Danh mục các môn thể thao khác */}
                     <div className="nav-dropdown">
-                        <Link to="#" className="nav-link-item">
+                        <Link to="/" className="nav-link-item">
                             DANH MỤC <i className="bi bi-chevron-down ms-1"></i>
                         </Link>
                         <div className="dropdown-content">
@@ -80,16 +80,16 @@ export default function Navbar() {
 
                     {/* Esports có menu thả xuống */}
                     <div className="nav-dropdown">
-                        <Link to="#" className="nav-link-item">
+                        <Link to="/" className="nav-link-item">
                             ESPORTS <i className="bi bi-chevron-down ms-1"></i>
                         </Link>
                         <div className="dropdown-content">
-                            <Link to="#">Liên Minh Huyền Thoại (LoL)</Link>
-                            <Link to="#">Dota 2</Link>
-                            <Link to="#">CS2 (Counter-Strike)</Link>
-                            <Link to="#">Valorant</Link>
-                            <Link to="#">PUBG / Mobile</Link>
-                            <Link to="#">FC Online (FIFA)</Link>
+                            <Link to="/">Liên Minh Huyền Thoại (LoL)</Link>
+                            <Link to="/">Dota 2</Link>
+                            <Link to="/">CS2 (Counter-Strike)</Link>
+                            <Link to="/">Valorant</Link>
+                            <Link to="/">PUBG / Mobile</Link>
+                            <Link to="/">FC Online (FIFA)</Link>
                         </div>
                     </div>
                 </div>

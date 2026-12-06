@@ -1,4 +1,4 @@
-import { useState, useEffect, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import type { Comment } from '../../types/comment';
@@ -20,6 +20,7 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận s
     const [sortBy, setSortBy] = useState<'newest' | 'popular'>('newest');
     const [errorMsg, setErrorMsg] = useState<string | null>(null);
     const [successMsg, setSuccessMsg] = useState<string | null>(null);
+    const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
     // Lưu danh sách vào localStorage khi có thay đổi
     useEffect(() => {
@@ -58,7 +59,8 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận s
             createdAt: 'Vừa xong',
             likes: 0,
             isLiked: false,
-            matchId
+            matchId,
+            topic: title
         };
 
         setComments([newComment, ...comments]);
@@ -174,6 +176,7 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận s
                                     )}
                                 </div>
                                 <textarea
+                                    ref={textareaRef}
                                     className="form-control comment-textarea"
                                     rows={3}
                                     placeholder="Viết nhận định, bình luận về trận đấu hoặc tin tức..."
@@ -240,6 +243,9 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận s
                                                     <span className="text-muted comment-time small">
                                                         <i className="bi bi-clock me-1"></i>{comment.createdAt}
                                                     </span>
+                                                    {comment.isEdited && (
+                                                        <span className="text-muted fst-italic" style={{ fontSize: '11px' }}>(Đã chỉnh sửa)</span>
+                                                    )}
                                                 </div>
 
                                                 {/* Nút xóa bình luận */}
@@ -275,7 +281,13 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận s
                                                     type="button"
                                                     className="btn btn-sm btn-link text-muted p-0 text-decoration-none small"
                                                     onClick={() => {
+                                                        if (!isAuthenticated) {
+                                                            setErrorMsg('Vui lòng đăng nhập để trả lời bình luận.');
+                                                            return;
+                                                        }
+                                                        setErrorMsg(null);
                                                         setCommentText(`@${comment.authorName} `);
+                                                        textareaRef.current?.focus();
                                                     }}
                                                 >
                                                     <i className="bi bi-reply me-1"></i>Trả lời
