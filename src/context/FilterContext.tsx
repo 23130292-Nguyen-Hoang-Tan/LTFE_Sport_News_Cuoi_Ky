@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useState } from "react";
 
-export type SortOption = 'default' | 'newest' | 'oldest' | 'popular';
+export type SortOption = 'default' | 'newest' | 'oldest';
 
 interface FilterContextType {
     searchKeyword: string;

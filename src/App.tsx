@@ -29,8 +29,6 @@ function App() {
                     {/* Các thành phần dùng chung đặt ở đây sẽ luôn hiển thị */}
                     <Header />
                     <Navbar />
-
-
                     {/* Phần nội dung thay đổi theo từng trang */}
                     <div className="main-content">
                         <FilterLayout>
@@ -44,25 +42,11 @@ function App() {
                                 <Route path="/login" element={<Login />} />
                                 <Route path="/register" element={<Register />} />
                                 <Route path="/profile" element={<Profile />} />
+                                <Route path="/my-comments" element={<UserCommentsPage />} />
                                 <Route path="/news/:id" element={<NewsDetailPage />} />
                             </Routes>
                         </FilterLayout>
                     </div>
-                {/* Phần nội dung thay đổi theo từng trang */}
-                <div className="main-content">
-                    <Routes>
-                        <Route path="/" element={<HomePage />} />
-                        <Route path="/live-scores" element={<LiveScores />} />
-                        <Route path="/match-detail" element={<MatchDetail />} />
-                        <Route path="/standings" element={<StandingsPage />} />
-                        <Route path="/saved-articles" element={<SavedArticles />} />
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/register" element={<Register />} />
-                        <Route path="/profile" element={<Profile />} />
-                        <Route path="/my-comments" element={<UserCommentsPage />} />
-                        <Route path="/news/:id" element={<NewsDetailPage />} />
-                    </Routes>
-                </div>
 
                     {/* Footer luôn nằm dưới cùng */}
                     <Footer />

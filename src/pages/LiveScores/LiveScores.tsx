@@ -81,7 +81,7 @@ export default function LiveScores() {
           return {
             id: idx,
             type: ev.type === 'Goal' ? 'Goal' : type,
-            player: ev.player.name || 'Cầu thủ',
+            player: ev.player.name || '',
             time: `${ev.time.elapsed}'`,
             isHome: ev.team.id === homeId
           };
@@ -93,7 +93,7 @@ export default function LiveScores() {
           leagueLogo: item.league.logo,
           status: item.fixture.status.short,
           time: `${item.fixture.status.elapsed || 0}'`,
-          stadium: item.fixture.venue.name || 'Sân vận động',
+          stadium: item.fixture.venue.name || '',
           htScore: item.score.halftime.home !== null ? `${item.score.halftime.home} - ${item.score.halftime.away}` : undefined,
           homeTeam: {
             name: item.teams.home.name,

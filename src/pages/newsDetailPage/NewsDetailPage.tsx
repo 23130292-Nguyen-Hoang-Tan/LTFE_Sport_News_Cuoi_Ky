@@ -5,7 +5,7 @@ import Sidebar from "../../components/sidebar/Sidebar.tsx";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import type { NewsType } from "../../data/news.ts";
-import { fetchData } from "../../service/rssService.ts";
+import { fetchAllData } from "../../service/rssService.ts";
 import { getSavedArticles, toggleSavedArticle } from "../../service/savedArticles.ts";
 
 export default function NewsDetailPage() {
@@ -31,7 +31,7 @@ export default function NewsDetailPage() {
 
     useEffect(() => {
         async function loadNews() {
-            const data = await fetchData();
+            const data = await fetchAllData();
             setNewsList(data);
         }
         loadNews();
@@ -88,16 +88,8 @@ export default function NewsDetailPage() {
     const latestNews = newsList.filter((item) => item.id !== currentArticle?.id);
 
     // list nổi bật
-    const featuredNews = [...latestNews].sort(
-        (a, b) => (b.viewsCount || 0) - (a.viewsCount || 0)
-    );
-
-    // list trendding
-    const trendingNews = [...latestNews].sort(
-        (a, b) =>
-            ((b.viewsCount || 0) + (b.commentsCount || 0) * 5) -
-            ((a.viewsCount || 0) + (a.commentsCount || 0) * 5)
-    );
+    const featuredNews = latestNews;
+    const trendingNews = latestNews;
 
     // list có thể bạn quan tâm, lọc các bài cùng danh mục
     const sameCategoryNews = latestNews.filter(
@@ -118,7 +110,7 @@ export default function NewsDetailPage() {
                 <div className="row g-4">
                     {/* cột trái */}
                     <div className="col-12 col-lg-9">
-                        <NewsDetail />
+                        <NewsDetail news={currentArticle} />
 
                         {/* Thanh thao tác bài viết: Thêm vào mục đọc sau */}
                         {savedState.error && <div className="alert alert-danger mt-3 mb-0" role="alert">{savedState.error}</div>}

@@ -68,16 +68,17 @@ export default function Navbar() {
                             DANH MỤC <i className="bi bi-chevron-down ms-1"></i>
                         </Link>
                         <div className="dropdown-content">
-                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bóng rổ")}>Bóng rổ</Link>
                             <Link to="#" onClick={(e) => handleSelectCategory(e, "Bóng đá")}>Bóng đá</Link>
-                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Quần vợt (Tennis)")}>Quần vợt (Tennis)</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Quần vợt")}>Tennis - Quần vợt</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bóng rổ")}>Bóng rổ</Link>
                             <Link to="#" onClick={(e) => handleSelectCategory(e, "Cầu lông")}>Cầu lông</Link>
-                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Đua xe (F1 / MotoGP)")}>Đua xe (F1 / MotoGP)</Link>
-                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Võ thuật (Boxing / UFC)")}>Võ thuật (Boxing / UFC)</Link>
-                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bơi lội")}>Bơi lội</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Bóng chuyền")}>Bóng chuyền</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Pickleball")}>Pickleball</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Võ thuật")}>Võ thuật</Link>
+                            <Link to="#" onClick={(e) => handleSelectCategory(e, "Esports")}>Esport</Link>
                         </div>
-                    </div>
 
+ 23130290_DangThanhTan
                     {/* Esports có menu thả xuống */}
                     <div className="nav-dropdown">
                         <Link to="/" className="nav-link-item">
@@ -91,6 +92,8 @@ export default function Navbar() {
                             <Link to="/">PUBG / Mobile</Link>
                             <Link to="/">FC Online (FIFA)</Link>
                         </div>
+
+ main
                     </div>
                 </div>
 
@@ -117,7 +120,6 @@ export default function Navbar() {
                             <option value="default">Sắp xếp</option>
                             <option value="newest">Mới nhất</option>
                             <option value="oldest">Cũ nhất</option>
-                            <option value="popular">Phổ biến</option>
                         </select>
                         <button
                             type="button"
@@ -141,11 +143,11 @@ export default function Navbar() {
                     {isAuthenticated && user ? (
                         <div className="nav-dropdown">
                             <div className={`user-profile-trigger ${isProfile ? 'active-profile' : ''}`}>
-                                <img
-                                    src={user.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&auto=format&fit=crop&q=80'}
-                                    alt={user.name || "User"}
-                                    className="user-avatar"
-                                />
+                                {user.avatar ? (
+                                    <img src={user.avatar} alt={user.name} className="user-avatar" />
+                                ) : (
+                                    <i className="bi bi-person-circle user-avatar" aria-hidden="true"></i>
+                                )}
                                 <span className="username" title={user.name}>{user.name || "Người dùng"}</span>
                             </div>
                             <div className="dropdown-content dropdown-right shadow">
