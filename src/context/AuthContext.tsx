@@ -36,6 +36,16 @@ function getRegisteredUsers(): Array<User & { password: string }> {
     return registeredUsers;
 }
 
+function persistCurrentUser(safeUser: User, remember: boolean) {
+    if (remember) {
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(safeUser));
+        sessionStorage.removeItem(CURRENT_USER_KEY);
+    } else {
+        sessionStorage.setItem(CURRENT_USER_KEY, JSON.stringify(safeUser));
+        localStorage.removeItem(CURRENT_USER_KEY);
+    }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(() => {
         try {
@@ -62,21 +72,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     }, []);
 
-    const login = async ({ email, password, remember = true }: LoginCredentials): Promise<{ success: boolean; message?: string }> => {
+    const login = async ({
+                             email,
+                             password,
+                             remember = true
+                         }: LoginCredentials): Promise<{ success: boolean; message?: string }> => {
         try {
             const registeredUsers = getRegisteredUsers();
-
- 23130290_DangThanhTan
-            const allUsers = [
-                ...registeredUsers,
-                ...DEFAULT_USERS.filter(d => !registeredUsers.some(u => u.email.toLowerCase() === d.email.toLowerCase()))
-            ];
-
-            const foundUser = allUsers.find(
+            const normalizedEmail = email.trim().toLowerCase();
 
             const foundUser = registeredUsers.find(
- main
-                (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password
+                (u) => u.email.toLowerCase() === normalizedEmail && u.password === password
             );
 
             if (!foundUser) {
@@ -101,14 +107,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             };
 
             setUser(safeUser);
-
-            if (remember) {
-                localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(safeUser));
-                sessionStorage.removeItem(CURRENT_USER_KEY);
-            } else {
-                sessionStorage.setItem(CURRENT_USER_KEY, JSON.stringify(safeUser));
-                localStorage.removeItem(CURRENT_USER_KEY);
-            }
+            persistCurrentUser(safeUser, remember);
 
             return { success: true };
         } catch {
@@ -119,11 +118,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     };
 
-    const register = async ({ name, email, password }: RegisterCredentials): Promise<{ success: boolean; message?: string }> => {
+    const register = async ({
+                                name,
+                                email,
+                                password
+                            }: RegisterCredentials): Promise<{ success: boolean; message?: string }> => {
         try {
-            const registeredUsers = getRegisteredUsers();
+            const trimmedName = name.trim();
+            const normalizedEmail = email.trim().toLowerCase();
 
-            const exists = registeredUsers.some((u) => u.email.toLowerCase() === email.trim().toLowerCase());
+            if (!trimmedName || !normalizedEmail || !password) {
+                return {
+                    success: false,
+                    message: 'Vui lòng nhập đầy đủ họ tên, email và mật khẩu!'
+                };
+            }
+
+            const registeredUsers = getRegisteredUsers();
+            const exists = registeredUsers.some((u) => u.email.toLowerCase() === normalizedEmail);
             if (exists) {
                 return {
                     success: false,
@@ -133,8 +145,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             const newUser: User & { password: string } = {
                 id: 'user-' + Date.now(),
-                name: name.trim(),
-                email: email.trim().toLowerCase(),
+                name: trimmedName,
+                email: normalizedEmail,
                 password,
                 role: 'user',
                 createdAt: new Date().toISOString().split('T')[0],
@@ -144,13 +156,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             registeredUsers.push(newUser);
             localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(registeredUsers));
 
-            // Tự động đăng nhập sau khi đăng ký thành công
             const safeUser: User = {
                 id: newUser.id,
                 name: newUser.name,
                 email: newUser.email,
                 role: newUser.role,
                 avatar: newUser.avatar,
+                phone: newUser.phone,
                 createdAt: newUser.createdAt,
                 bio: newUser.bio,
                 favoriteSports: newUser.favoriteSports,
@@ -159,7 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             };
 
             setUser(safeUser);
-            localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(safeUser));
+            persistCurrentUser(safeUser, true);
 
             return { success: true };
         } catch {
@@ -170,7 +182,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     };
 
-    // Cập nhật thông tin hồ sơ người dùng
     const updateProfile = (data: UpdateProfileData): { success: boolean; message?: string } => {
         if (!user) {
             return { success: false, message: 'Bạn chưa đăng nhập.' };
@@ -190,7 +201,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             setUser(updatedUser);
 
-            // Cập nhật vào session/local storage
             if (localStorage.getItem(CURRENT_USER_KEY)) {
                 localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedUser));
             }
@@ -198,22 +208,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 sessionStorage.setItem(CURRENT_USER_KEY, JSON.stringify(updatedUser));
             }
 
-            // Đồng bộ vào mảng registered users
-            const rawUsers = localStorage.getItem(USERS_STORAGE_KEY);
-            if (rawUsers) {
-                const list: Array<User & { password: string }> = JSON.parse(rawUsers);
-                const index = list.findIndex(u => u.id === user.id || u.email === user.email);
-                if (index !== -1) {
-                    list[index] = { ...list[index], ...updatedUser };
-                    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(list));
-                }
+            const list = getRegisteredUsers();
+            const index = list.findIndex((u) => u.id === user.id || u.email.toLowerCase() === user.email.toLowerCase());
+            if (index !== -1) {
+                const currentPassword = list[index].password;
+                list[index] = { ...list[index], ...updatedUser, password: currentPassword };
+                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(list));
             }
 
-            // Đồng bộ tên và avatar mới lên các bình luận đã đăng của người dùng
             const comments = getStoredComments();
-            const hasUserComments = comments.some(c => c.authorId === updatedUser.id);
+            const hasUserComments = comments.some((c) => c.authorId === updatedUser.id);
             if (hasUserComments) {
-                const syncedComments = comments.map(c =>
+                const syncedComments = comments.map((c) =>
                     c.authorId === updatedUser.id
                         ? { ...c, authorName: updatedUser.name, authorAvatar: updatedUser.avatar || c.authorAvatar }
                         : c
@@ -227,16 +233,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     };
 
-    // Đổi mật khẩu tài khoản
     const changePassword = (oldPass: string, newPass: string): { success: boolean; message?: string } => {
         if (!user) {
             return { success: false, message: 'Bạn chưa đăng nhập.' };
         }
 
+        if (!newPass) {
+            return { success: false, message: 'Mật khẩu mới không được để trống.' };
+        }
+
         try {
             const list = getRegisteredUsers();
-
-            const targetUser = list.find(u => u.email.toLowerCase() === user.email.toLowerCase());
+            const targetUser = list.find((u) => u.email.toLowerCase() === user.email.toLowerCase());
             if (!targetUser || targetUser.password !== oldPass) {
                 return { success: false, message: 'Mật khẩu hiện tại không đúng.' };
             }

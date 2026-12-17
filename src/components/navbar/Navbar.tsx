@@ -77,8 +77,8 @@ export default function Navbar() {
                             <Link to="#" onClick={(e) => handleSelectCategory(e, "Võ thuật")}>Võ thuật</Link>
                             <Link to="#" onClick={(e) => handleSelectCategory(e, "Esports")}>Esport</Link>
                         </div>
+                    </div>
 
- 23130290_DangThanhTan
                     {/* Esports có menu thả xuống */}
                     <div className="nav-dropdown">
                         <Link to="/" className="nav-link-item">
@@ -93,7 +93,7 @@ export default function Navbar() {
                             <Link to="/">FC Online (FIFA)</Link>
                         </div>
 
- main
+
                     </div>
                 </div>
 

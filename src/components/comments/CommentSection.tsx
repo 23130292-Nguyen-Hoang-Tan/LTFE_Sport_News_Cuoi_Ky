@@ -178,12 +178,8 @@ export default function CommentSection({ title = 'Bình luận & Thảo luận',
                                     )}
                                 </div>
                                 <textarea
-23130290_DangThanhTan
                                     ref={textareaRef}
-                                    className="form-control comment-textarea"
-
                                     className="form-control comment-textarea text-start"
- main
                                     rows={3}
                                     placeholder="Viết nhận định, bình luận về trận đấu hoặc tin tức..."
                                     value={commentText}
