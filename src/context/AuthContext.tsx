@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import type { User, LoginCredentials, RegisterCredentials, UpdateProfileData } from '../types/auth';
+import { getStoredComments, saveStoredComments } from '../data/userComments';
 
 interface AuthContextType {
     user: User | null;
@@ -65,7 +66,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
             const registeredUsers = getRegisteredUsers();
 
+ 23130290_DangThanhTan
+            const allUsers = [
+                ...registeredUsers,
+                ...DEFAULT_USERS.filter(d => !registeredUsers.some(u => u.email.toLowerCase() === d.email.toLowerCase()))
+            ];
+
+            const foundUser = allUsers.find(
+
             const foundUser = registeredUsers.find(
+ main
                 (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password
             );
 
@@ -197,6 +207,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                     list[index] = { ...list[index], ...updatedUser };
                     localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(list));
                 }
+            }
+
+            // Đồng bộ tên và avatar mới lên các bình luận đã đăng của người dùng
+            const comments = getStoredComments();
+            const hasUserComments = comments.some(c => c.authorId === updatedUser.id);
+            if (hasUserComments) {
+                const syncedComments = comments.map(c =>
+                    c.authorId === updatedUser.id
+                        ? { ...c, authorName: updatedUser.name, authorAvatar: updatedUser.avatar || c.authorAvatar }
+                        : c
+                );
+                saveStoredComments(syncedComments);
             }
 
             return { success: true, message: 'Cập nhật thông tin thành công!' };

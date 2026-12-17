@@ -22,13 +22,13 @@ export default function Register() {
         e.preventDefault();
         setError(null);
 
-        if (!name.trim()) {
-            setError('Vui lòng nhập họ và tên của bạn!');
+        if (name.trim().length < 2) {
+            setError('Họ và tên phải có ít nhất 2 ký tự!');
             return;
         }
 
-        if (!email.trim()) {
-            setError('Vui lòng nhập địa chỉ email!');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+            setError('Địa chỉ email không hợp lệ!');
             return;
         }
 

@@ -14,8 +14,9 @@ export default function UserCommentsPage() {
     const [newCommentText, setNewCommentText] = useState('');
     const [selectedTopic, setSelectedTopic] = useState('');
 
-    // State chỉnh sửa bình luận trực tiếp
+    // State chỉnh sửa bình luận trực tiếp (gắn kèm ownerId để tránh sót trạng thái khi đổi tài khoản)
     const [editingId, setEditingId] = useState<string | null>(null);
+    const [editingOwnerId, setEditingOwnerId] = useState<string | null>(null);
     const [editingText, setEditingText] = useState('');
 
     const [feedbackMsg, setFeedbackMsg] = useState<{ type: 'success' | 'danger'; text: string } | null>(null);
@@ -88,6 +89,7 @@ export default function UserCommentsPage() {
     // Bắt đầu chỉnh sửa bình luận
     const handleStartEdit = (cmt: Comment) => {
         setEditingId(cmt.id);
+        setEditingOwnerId(user.id);
         setEditingText(cmt.content);
         setFeedbackMsg(null);
     };
@@ -346,7 +348,7 @@ export default function UserCommentsPage() {
                             ) : (
                                 <div className="d-flex flex-column gap-3">
                                     {filteredComments.map(cmt => {
-                                        const isEditingThis = editingId === cmt.id;
+                                        const isEditingThis = editingId === cmt.id && editingOwnerId === user.id;
 
                                         return (
                                             <div key={cmt.id} className="my-comment-card p-3 rounded border bg-white">
@@ -421,6 +423,7 @@ export default function UserCommentsPage() {
                                                                 type="button"
                                                                 className="btn btn-primary btn-sm"
                                                                 onClick={() => handleSaveEdit(cmt.id)}
+                                                                disabled={editingText.trim().length < 3}
                                                             >
                                                                 <i className="bi bi-check2 me-1"></i>Lưu
                                                             </button>

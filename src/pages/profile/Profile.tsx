@@ -32,10 +32,8 @@ export default function Profile() {
     const [savedArticles, setSavedArticles] = useState<SavedArticle[]>([]);
 
     // Danh sách bình luận của chính người dùng
-    const [userComments, setUserComments] = useState<Comment[]>(() => {
-        if (!user) return [];
-        return getStoredComments().filter(c => c.authorId === user.id);
-    });
+    const [allComments, setAllComments] = useState<Comment[]>(() => getStoredComments());
+    const userComments = user ? allComments.filter(c => c.authorId === user.id) : [];
 
     // Thông báo phản hồi
     const [alertMsg, setAlertMsg] = useState<{ type: 'success' | 'danger'; text: string } | null>(null);
@@ -99,6 +97,11 @@ export default function Profile() {
 
         if (!editName.trim()) {
             setAlertMsg({ type: 'danger', text: 'Họ và tên không được để trống!' });
+            return;
+        }
+
+        if (editPhone.trim() && !/^[0-9+\-\s()]{8,15}$/.test(editPhone.trim())) {
+            setAlertMsg({ type: 'danger', text: 'Số điện thoại không hợp lệ (cần 8-15 chữ số)!' });
             return;
         }
 
@@ -167,9 +170,9 @@ export default function Profile() {
     // Xử lý xóa bình luận cá nhân
     const handleDeleteUserComment = (id: string) => {
         if (window.confirm('Bạn có chắc chắn muốn xóa bình luận này?')) {
-            const updated = getStoredComments().filter(c => c.id !== id);
+            const updated = allComments.filter(c => c.id !== id);
             saveStoredComments(updated);
-            setUserComments(prev => prev.filter(c => c.id !== id));
+            setAllComments(updated);
             setAlertMsg({ type: 'success', text: 'Đã xóa bình luận thành công!' });
         }
     };
